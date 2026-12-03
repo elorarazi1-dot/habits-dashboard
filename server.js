@@ -11,6 +11,8 @@ const TOKEN = process.env.NOTION_TOKEN || '';
 const ACCESS_KEY = process.env.ACCESS_KEY || '';
 const DAYS_DS = process.env.DAYS_DS || '42a0a0f3-96d9-8177-aa44-000bcfb3f529';
 const GOALS_DS = process.env.GOALS_DS || '42a0a0f3-96d9-81bd-a264-000b03a3c8f6';
+const TASKS_DS = process.env.TASKS_DS || '42b0a0f3-96d9-819e-a001-000b7fb745d2';
+const EVENTS_DS = process.env.EVENTS_DS || '42b0a0f3-96d9-8158-8c0b-000b0f630eb4';
 const TZ = 'Asia/Jerusalem';
 const DEMO = !TOKEN;
 
@@ -140,7 +142,7 @@ async function apiMonth(ym) {
   return { first, end, lead: dow(first), today, days, demo: DEMO };
 }
 async function apiGoals() {
-  if (DEMO) return { demo: true, goals: DEMO_GOALS };
+  if (DEMO) return { demo: true, source: 'default', goals: DEMO_GOALS };
   const pages = await queryAll(GOALS_DS, { sorts: [{ property: 'סדר', direction: 'ascending' }] });
   const goals = pages.map(pg => {
     const p = pg.properties;
@@ -156,7 +158,9 @@ async function apiGoals() {
       order: p['סדר'].number,
     };
   });
-  return { demo: false, goals };
+  // the canonical measurable list is the full one; use Notion only if it is at least as complete
+  if (goals.length < DEMO_GOALS.length) return { demo: false, source: 'default', goals: DEMO_GOALS, notionCount: goals.length };
+  return { demo: false, source: 'notion', goals };
 }
 async function apiToggle(body) {
   const { id, key, value, date } = body;
@@ -164,6 +168,61 @@ async function apiToggle(body) {
   if (DEMO) { (demoState[date] = demoState[date] || {})[key] = value; return { ok: true, demo: true }; }
   if (!/^[0-9a-f-]{32,36}$/i.test(id || '')) { const e = new Error('bad id'); e.status = 400; throw e; }
   await notion('PATCH', `/v1/pages/${id}`, { properties: { [PROPS[key]]: { checkbox: value } } });
+  return { ok: true };
+}
+
+// ---------- tasks & schedule (Notion DBs «משימות» and «לו״ז», demo fallback) ----------
+const demoTasks = [
+  { id: 'demo-t1', title: 'לסגור הצעת מחיר ללקוח', done: true },
+  { id: 'demo-t2', title: 'לתאם דייט בבית השבוע', done: false },
+  { id: 'demo-t3', title: 'להכין נקודות לסיכום השבועי', done: false },
+  { id: 'demo-t4', title: 'להזמין תור לבדיקות דם', done: false },
+];
+const demoEvents = [
+  { id: 'demo-e1', title: 'תכנון הבוקר', time: '07:30' },
+  { id: 'demo-e2', title: 'פגישת עבודה', time: '09:00' },
+  { id: 'demo-e3', title: 'ארוחת צהריים', time: '13:00' },
+  { id: 'demo-e4', title: 'אימון כוח', time: '18:00' },
+  { id: 'demo-e5', title: 'הכנה לשינה', time: '21:30' },
+];
+function hhmm(startStr) {
+  if (!startStr || startStr.length <= 10) return '';
+  return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(startStr));
+}
+async function apiToday() {
+  const today = todayISO();
+  if (DEMO) return { demo: true, today, tasks: demoTasks, events: demoEvents };
+  const [tp, ep] = await Promise.all([
+    queryAll(TASKS_DS, { filter: { property: 'תאריך', date: { equals: today } } }).catch(e => { if (/object_not_found|Could not find/i.test(e.message)) return null; throw e; }),
+    queryAll(EVENTS_DS, { filter: { and: [{ property: 'מועד', date: { on_or_after: today } }, { property: 'מועד', date: { on_or_before: today } }] } }).catch(e => { if (/object_not_found|Could not find/i.test(e.message)) return null; throw e; }),
+  ]);
+  const tasks = (tp || []).map(pg => ({
+    id: pg.id,
+    title: (pg.properties['משימה'].title || []).map(t => t.plain_text).join(''),
+    done: !!pg.properties['בוצע'].checkbox,
+  })).filter(t => t.title);
+  const events = (ep || []).map(pg => {
+    const d = pg.properties['מועד'].date;
+    return { id: pg.id, title: (pg.properties['אירוע'].title || []).map(t => t.plain_text).join(''), time: hhmm(d && d.start), start: d && d.start };
+  }).filter(e => e.title).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  return { demo: false, today, tasks, events, tasksShared: tp !== null, eventsShared: ep !== null };
+}
+async function apiTaskAdd(body) {
+  const title = String(body.title || '').trim().slice(0, 200);
+  if (!title) { const e = new Error('חסר שם למשימה'); e.status = 400; throw e; }
+  if (DEMO) { const t = { id: 'demo-t' + Date.now(), title, done: false }; demoTasks.push(t); return t; }
+  const pg = await notion('POST', '/v1/pages', {
+    parent: { type: 'data_source_id', data_source_id: TASKS_DS },
+    properties: { 'משימה': { title: [{ text: { content: title } }] }, 'תאריך': { date: { start: todayISO() } } },
+  });
+  return { id: pg.id, title, done: false };
+}
+async function apiTaskToggle(body) {
+  const { id, value } = body;
+  if (typeof value !== 'boolean') { const e = new Error('bad request'); e.status = 400; throw e; }
+  if (DEMO) { const t = demoTasks.find(x => x.id === id); if (t) t.done = value; return { ok: true, demo: true }; }
+  if (!/^[0-9a-f-]{32,36}$/i.test(id || '')) { const e = new Error('bad id'); e.status = 400; throw e; }
+  await notion('PATCH', `/v1/pages/${id}`, { properties: { 'בוצע': { checkbox: value } } });
   return { ok: true };
 }
 
@@ -249,6 +308,9 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/month') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
     if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
+    if (u.pathname === '/api/today') return send(res, 200, await apiToday());
+    if (u.pathname === '/api/task' && req.method === 'POST') return send(res, 200, await apiTaskAdd(await readBody(req)));
+    if (u.pathname === '/api/task/toggle' && req.method === 'POST') return send(res, 200, await apiTaskToggle(await readBody(req)));
     if (u.pathname === '/api/toggle' && req.method === 'POST') return send(res, 200, await apiToggle(await readBody(req)));
     if (u.pathname === '/' || u.pathname === '/index.html') {
       let html = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');

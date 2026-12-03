@@ -7,95 +7,110 @@
 <title>הלוח שלי</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F3EBDD; --card:#FFF8EE; --ink:#2F3B2C; --muted:#7A8272; --line:#E8DDC9;
-  --teal:#1F7A7A; --teal-soft:#CFE6E3; --teal-faint:#E6F1EE; --olive:#6B7B5E; --olive-soft:#DADDC8;
-  --shadow:0 1px 2px rgba(110,85,50,.06),0 8px 22px rgba(110,85,50,.10);
-  --r:18px;
-  --serif:'Frank Ruhl Libre','Times New Roman',serif; --sans:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --bg:#F6F1E7; --card:#FFFBF4; --head:#EDE6D6; --ink:#2F4A3A; --muted:#6B7A6E;
+  --sage:#A9B8A0; --teal:#1F6F6B; --teal-soft:#D6E6E3; --teal-faint:#E6F1EE; --line:#E4DCCB;
+  --shadow:0 1px 2px rgba(47,74,58,.05),0 8px 22px rgba(47,74,58,.07);
+  --r:18px; --serif:'Heebo',system-ui,sans-serif; --sans:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.35;min-height:100vh}
-button{font-family:inherit}
-.app{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100vh}
-.side{background:var(--card);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 8px;position:sticky;top:0;height:100vh}
-.side .logo{font-family:var(--serif);font-weight:900;font-size:15px;color:var(--teal);margin-bottom:14px;text-align:center}
-.nav-btn{width:100%;border:0;background:transparent;border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;position:relative}
-.nav-btn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav-btn.on{background:var(--teal-soft);color:var(--teal)}
-.nav-btn .soon{margin-top:-4px;background:var(--olive-soft);color:var(--olive);font-size:10px;font-weight:700;padding:0 5px;border-radius:7px}
-main{padding:20px clamp(14px,2.2vw,30px) 36px;min-width:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3}
+body{min-height:100vh}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.page{max-width:1640px;margin:0 auto;padding:16px 22px 28px}
+.hdr{display:flex;align-items:center;gap:22px;min-height:42px;margin-bottom:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.2px}
+.brand span{color:var(--teal)}
+.tabs{display:flex;gap:6px}
+.tab{display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--teal);color:#fff}
+.badge{background:var(--teal-soft);color:var(--teal);border-radius:9px;font-size:12.5px;font-weight:700;padding:4px 10px}
+.hide{display:none!important}
 .view{display:none}.view.on{display:block}
-h2,h3{font-family:var(--serif);margin:0;color:var(--ink)}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
-.card h3{font-size:19px;font-weight:700;margin-bottom:12px}
+h2,h3,h4{font-family:var(--serif);margin:0;color:var(--ink)}
 
 /* hero */
-.hero{position:relative;border-radius:var(--r);overflow:hidden;min-height:clamp(150px,19vw,220px);display:flex;align-items:center;justify-content:flex-end;box-shadow:var(--shadow);background:#1d5f5f url(/img/hero-today.jpg) center/cover}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,84,84,.94) 0%,rgba(24,98,98,.78) 38%,rgba(31,122,122,.15) 78%,rgba(31,122,122,0) 100%)}
-.hero .txt{position:relative;color:#fff;text-align:center;padding:18px 24px;width:min(52%,480px);margin-inline-end:5%}
-.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,4.2vw,48px);margin:0 0 6px;color:#fff;letter-spacing:-.3px}
-.hero .date{font-size:clamp(15px,1.7vw,19px);opacity:.95;font-weight:500}
-.chip-w{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 16px;font-size:14.5px;font-weight:600}
-.hide{display:none!important}
+.hero{position:relative;height:236px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#3b4a2f url(/img/hero-v3.jpg) center 42%/cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,36,32,.10) 0%,rgba(16,36,32,.12) 42%,rgba(20,40,36,.55) 100%)}
+.greet{position:absolute;top:36px;right:40px;color:#F6F1E7;z-index:1}
+.greet h1{font-size:44px;font-weight:800;letter-spacing:-.4px;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.25);color:#F6F1E7}
+.greet p{margin-top:8px;font-size:18px;font-weight:500;opacity:.95}
+.wchip{direction:ltr;position:absolute;top:48px;left:28px;z-index:1;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#F6F1E7;border-radius:999px;padding:8px 16px 8px 14px;font-size:18px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+.wchip svg{width:22px;height:22px;flex:none;stroke:#F6F1E7;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* today grid */
-.tgrid{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr) minmax(0,3fr);grid-template-areas:"habits kpis" "habits mid"}
-.kpis{grid-area:kpis;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:92px}
-.kpi .k{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink)}
-.kpi .v{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.1;margin-top:2px;white-space:nowrap}
-.kpi .v.word{font-size:24px}
-.kpi .v small{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--muted)}
-.kpi .s{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
-.ring{width:62px;height:62px;flex:none}
-.ring circle{fill:none;stroke-width:9}
-.ring .bg{stroke:#E6DCC8}.ring .fg{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .5s}
-.flame{width:28px;height:28px;fill:var(--teal)}
-.habits{grid-area:habits}
-.mid{grid-area:mid;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
-.sub{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--olive);margin:14px 0 6px}
-.sub:first-of-type{margin-top:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;padding:7px 2px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;text-align:start;border-bottom:1px dashed var(--line)}
-.row:last-child{border-bottom:0}
-.box{width:22px;height:22px;border-radius:7px;border:2px solid #CDBFA6;background:#fff;flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;line-height:1;transition:.15s}
-.row.on .box,.dayrow.on .box{background:var(--teal);border-color:var(--teal)}
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:-46px 28px 0;position:relative;z-index:2}
+.metric{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;min-height:90px}
+.metric .k{font-size:15px;font-weight:600;color:var(--muted)}
+.metric .v{font-size:28px;font-weight:800;line-height:1.1;margin-top:2px;white-space:nowrap}
+.metric .v small{font-size:15px;font-weight:600;color:var(--muted)}
+.ring{width:58px;height:58px;flex:none;direction:ltr}
+.ring svg{width:58px;height:58px;transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:#E4DCCB}.ring .fg{stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.flame{font-size:26px;line-height:1;flex:none}
+.dumbbell{width:30px;height:30px;fill:var(--teal);flex:none}
+
+/* cards */
+.mid{display:grid;grid-template-columns:1.15fr 1.25fr 1fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card h3{background:var(--head);padding:8px 14px;font-size:14.5px;font-weight:700;flex:none}
+.card .body{padding:8px 14px 12px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5.5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:500;text-align:start}
+.row:last-of-type{border-bottom:0}
 .row.on .lbl{color:var(--muted)}
-.end{display:flex;align-items:center;gap:8px;flex:none}
-.cnt{font-size:12.5px;color:var(--teal);background:var(--teal-faint);border-radius:999px;padding:1px 9px;font-weight:700;white-space:nowrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--teal);background:transparent;color:var(--teal);border-radius:11px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.box{width:18px;height:18px;border-radius:6px;border:1.8px solid #C9BFAE;background:#fff;flex:none;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;line-height:1}
+.row.on .box,.task.on .box,.dayrow.on .box{background:var(--teal);border-color:var(--teal)}
+.cnt{font-size:11.5px;color:var(--teal);background:var(--teal-faint);border-radius:999px;padding:1px 8px;font-weight:700;white-space:nowrap;margin-inline-end:8px}
+.end{display:flex;align-items:center;flex:none}
+.sub{font-size:12.5px;font-weight:700;color:var(--teal);margin:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.4px solid var(--teal);color:var(--teal);border-radius:9px;padding:4px 9px;font-size:12px;font-weight:600;background:transparent}
 .chip.on{background:var(--teal);color:#fff}
-.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted);padding:18px 8px;min-height:150px}
-.empty b{font-family:var(--serif);font-size:17px;color:var(--olive)}
-.empty svg{width:34px;height:34px;stroke:var(--olive);fill:none;stroke-width:1.6;opacity:.8}
-.wg{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13.5px}
-.wg th{font-weight:600;color:var(--muted);font-size:12.5px;padding:3px 2px;text-align:center}
-.wg th.today{color:var(--teal)}
-.wg td{text-align:center;padding:0}
-.wg td.nm{text-align:start;font-weight:600;white-space:nowrap;padding-inline-end:8px;font-size:13.5px}
-.dot{width:24px;height:24px;border-radius:50%;margin:0 auto;display:grid;place-items:center;border:0;background:#EDE3D0;cursor:pointer;color:#fff;font-size:13px;font-weight:700;padding:0}
+table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
+.wg th{font-weight:600;color:var(--muted);padding:2px 0 6px;text-align:center;font-size:12px}
+.wg th.today{color:var(--teal);font-weight:800}
+.wg td{text-align:center;padding:3px 0}
+.wg td.nm{text-align:start;font-weight:600;white-space:nowrap;padding-inline-end:8px}
+.dot{width:20px;height:20px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#EDE6D6;color:#fff;font-size:11px;font-weight:700;padding:0}
 .dot.on{background:var(--teal)}
-.wg td.today .dot:not(.on){outline:2px solid var(--teal-soft)}
-.wg .sup td{padding-top:4px;font-weight:700;color:var(--teal);font-size:13px}
-.goals{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.gcard{border-radius:var(--r);padding:14px 16px 12px;box-shadow:var(--shadow);min-width:0}
-.gcard h3{font-size:19px;margin-bottom:8px}
-.g-fam{background:var(--olive-soft);--bar:var(--olive)}
-.g-hlt{background:var(--teal-soft);--bar:var(--teal)}
-.g-inc{background:#D9ECE7;--bar:var(--teal)}
-.g-grw{background:#DDE9E0;--bar:#3E7F5E}
-.grow{margin:7px 0}
-.grow .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600;line-height:1.25}
-.grow .t span:last-child{color:#4b5a47;white-space:nowrap}
-.grow .tr{height:7px;border-radius:7px;background:rgba(255,255,255,.7);margin-top:4px;overflow:hidden}
-.grow .tr i{display:block;height:100%;border-radius:7px;background:var(--bar)}
-.grow .tg{font-size:12.5px;color:#5d6a58;margin-top:1px}
-.quote{text-align:center;font-family:var(--serif);font-weight:500;font-size:clamp(16px,1.8vw,20px);color:var(--olive);margin:22px 0 4px}
+.wg td.today .dot:not(.on){box-shadow:0 0 0 1.6px var(--teal) inset}
+.wg .sup td{padding-top:6px;font-weight:700;color:var(--teal);font-size:12px}
+.tl{display:flex;flex-direction:column;position:relative;padding-inline-start:4px}
+.tl::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:7px;width:2px;background:#E0D6C4;border-radius:2px}
+.ev{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:start;padding:6px 0;padding-inline-start:20px;position:relative}
+.ev .t{font-weight:700;font-size:12.5px;color:var(--teal);padding-top:1px}
+.ev .d{font-size:13px;font-weight:500}
+.ev .mark{position:absolute;inset-inline-start:2px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--teal);z-index:1}
+.ev:first-child .mark{background:var(--teal)}
+.task{display:flex;align-items:center;gap:8px;width:100%;padding:6.5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:500;text-align:start}
+.task.on{color:var(--muted)}.task.on span:last-child{text-decoration:line-through}
+.add{margin-top:8px;width:100%;border:1.5px dashed #C9BFAE;color:var(--teal);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600}
+.addin{margin-top:8px;width:100%;border:1.5px solid var(--teal);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink);outline:0}
+.emptyline{color:var(--muted);font-size:13px;padding:10px 0;text-align:center}
 
+/* goals */
+.glabel{font-size:15px;font-weight:800;margin:14px 0 8px;padding-inline-start:2px}
+.goals{display:grid;grid-template-columns:1fr 1.55fr 1fr 1fr;gap:12px}
+.gcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 14px 12px;display:flex;flex-direction:column;min-width:0}
+.gcard h4{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.gcard h4 svg{width:16px;height:16px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gcard .who{font-size:11.5px;font-weight:600;color:var(--teal);margin:-3px 0 6px}
+.glist{display:flex;flex-direction:column;gap:6px}
+.g-hlt .glist{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.grow .t{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:500;line-height:1.25}
+.grow .t b{font-weight:700;color:var(--teal);flex:none}
+.grow .t b.na{color:#9aa59b}
+.bar{height:4px;border-radius:4px;background:#E8E1D2;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.g-fam{background:#F3F2EA}.g-hlt{background:#F0F4EF}.g-inc{background:#F3F6F3}.g-grw{background:#F2F3EB}
+.goals.page-goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+.goals.page-goals .grow .t{font-size:13.5px}
+.goals.page-goals .gcard{padding:14px 18px}
+.review{margin-top:14px;text-align:center;background:var(--head);border-radius:12px;padding:8px 16px;font-size:13.5px;font-weight:500}
+.review b{font-weight:700;color:var(--teal)}
 /* bars / week */
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .top h2{font-size:clamp(24px,3vw,32px);font-weight:900}
@@ -126,7 +141,7 @@ h2,h3{font-family:var(--serif);margin:0;color:var(--ink)}
 .month{padding:16px}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .mh{text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;padding-bottom:4px}
-.cell{aspect-ratio:1/.85;border-radius:13px;background:#F6EEDF;padding:8px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;min-width:0}
+.cell{aspect-ratio:auto;min-height:78px;border-radius:13px;background:#F6EEDF;padding:8px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;min-width:0}
 .cell.today{border-color:var(--teal)}.cell.empty0{background:transparent}
 .cell .d{font-family:var(--serif);font-weight:900;font-size:17px}
 .cell .s{font-size:12px;color:var(--muted);font-weight:600}
@@ -137,108 +152,93 @@ h2,h3{font-family:var(--serif);margin:0;color:var(--ink)}
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30}
 .toast.show{opacity:1}
 
+
 @media(max-width:1100px){
-  .tgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"kpis" "habits" "mid"}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .days{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:700px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-inline-start:0;border-top:1px solid var(--line);z-index:20;gap:0}
-  .side .logo{display:none}
-  .nav-btn{padding:6px 2px 4px;font-size:11.5px}
-  .nav-btn svg{width:22px;height:22px}
-  main{padding:12px 12px 90px}
-  .hero .txt{width:100%;margin:0;padding:16px}
-  .hero::before{background:linear-gradient(180deg,rgba(18,84,84,.55),rgba(18,84,84,.9))}
+  .page{padding:12px 12px 24px}
+  .hero{height:200px;border-radius:20px}
+  .greet{top:22px;right:20px}
+  .greet h1{font-size:30px}.greet p{font-size:15px}
+  .wchip{top:auto;bottom:62px;left:16px;font-size:15px;padding:5px 12px}
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-40px 8px 0}
+  .metric{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:6px;padding:10px 12px;min-height:84px}
+  .metric .k{font-size:12.5px}.metric .v{font-size:21px}.metric .v small{font-size:12px}
+  .ring{width:34px;height:34px}.ring svg{width:34px;height:34px}.flame{font-size:20px}.dumbbell{width:22px;height:22px}
+  .metric>div:first-child{order:2}
   .mid{grid-template-columns:minmax(0,1fr)}
+  .goals,.goals.page-goals{grid-template-columns:minmax(0,1fr)}
+  .g-hlt .glist{grid-template-columns:minmax(0,1fr)}
   .days{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .goals{grid-template-columns:minmax(0,1fr)}
-  .kpi{padding:12px}.kpi .v{font-size:25px}.ring{width:50px;height:50px}
   .wg{font-size:12px}.dot{width:21px;height:21px}
+  .brand{font-size:18px}
 }
 </style>
 </head>
 <body>
-<div class="app">
-  <nav class="side" id="side">
-    <div class="logo">הלוח שלי</div>
-    <button class="nav-btn on" data-v="today"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>היום</button>
-    <button class="nav-btn" data-v="week"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>שבוע</button>
-    <button class="nav-btn" data-v="month"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>חודש</button>
-    <button class="nav-btn" data-v="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>מטרות</button>
-    <button class="nav-btn" data-v="family"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.5-5.5 5.5-5.5S14 16.7 14 20M14.5 20c0-2.6 1.7-4.3 4-4.3 1.5 0 2.5.6 2.5 1.800V20"/></svg>משפחה<span class="soon">בקרוב</span></button>
-  </nav>
-  <main>
-    <div id="err"></div>
+<div class="page">
+  <header class="hdr">
+    <div class="brand">הלוח <span>שלי</span></div>
+    <nav class="tabs" id="side">
+      <button class="tab on nav-btn" data-v="today">היום</button>
+      <button class="tab nav-btn" data-v="week">שבוע</button>
+      <button class="tab nav-btn" data-v="month">חודש</button>
+      <button class="tab nav-btn" data-v="goals">מטרות</button>
+    </nav>
+    <span class="badge hide" id="demoBadge">מצב הדגמה</span>
+  </header>
+  <div id="err"></div>
 
-    <!-- TODAY -->
-    <section class="view on" id="v-today">
-      <div class="hero"><div class="txt">
-        <h1 id="greet">שלום, אלאור</h1>
-        <div class="date" id="hdate"></div>
-        <div class="chip-w hide" id="wchip"></div>
-      </div></div>
-      <div class="tgrid">
-        <div class="kpis" id="kpis"></div>
-        <div class="card habits" id="habitsCard"></div>
-        <div class="mid">
-          <div class="card"><h3>לו״ז היום</h3>
-            <div class="empty">
-              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-              <b>הלו״ז יתחבר בשלב הבא</b>
-              <span>אירועים ופגישות יופיעו כאן אחרי החיבור ללוח שנה.</span>
-            </div>
-          </div>
-          <div class="card"><h3>השבוע שלי</h3><div id="wgrid"></div></div>
-        </div>
-      </div>
-      <div class="goals" id="goalStrip"></div>
-      <div class="quote">“קטן כל יום, גדול בסוף השנה.”</div>
+  <!-- TODAY -->
+  <section class="view on" id="v-today">
+    <div class="hero">
+      <div class="wchip hide" id="wchip"></div>
+      <div class="greet"><h1 id="greet">שלום, אלאור</h1><p id="hdate"></p></div>
+    </div>
+    <section class="metrics" id="kpis"></section>
+    <section class="mid">
+      <article class="card"><h3>ההרגלים של היום</h3><div class="body" id="habitsBody"></div></article>
+      <article class="card"><h3>השבוע שלי</h3><div class="body" id="wgrid"></div></article>
+      <article class="card"><h3>לו״ז היום</h3><div class="body" id="schedBody"></div></article>
+      <article class="card"><h3>משימות היום</h3><div class="body" id="tasksBody"></div></article>
     </section>
+    <div class="glabel">מטרות</div>
+    <section class="goals" id="goalStrip"></section>
+    <div class="review"><b>סיכום שבועי</b> · יום שישי · 10 דקות: מה עבד, מה משפרים</div>
+  </section>
 
-    <!-- WEEK -->
-    <section class="view" id="v-week">
-      <div class="top">
-        <h2>השבוע</h2>
-        <button class="nav" id="wPrev" aria-label="השבוע הקודם">›</button>
-        <span class="range" id="wRange"></span>
-        <button class="nav" id="wNext" aria-label="השבוע הבא">‹</button>
-        <button class="pill-btn" id="wNow">השבוע הנוכחי</button>
-        <span class="badge hide" id="demoBadge">מצב הדגמה</span>
-      </div>
-      <div class="stats" id="wStats"></div>
-      <div class="days" id="days"></div>
-    </section>
+  <!-- WEEK -->
+  <section class="view" id="v-week">
+    <div class="top">
+      <h2>השבוע</h2>
+      <button class="nav" id="wPrev" aria-label="השבוע הקודם">›</button>
+      <span class="range" id="wRange"></span>
+      <button class="nav" id="wNext" aria-label="השבוע הבא">‹</button>
+      <button class="pill-btn" id="wNow">השבוע הנוכחי</button>
+    </div>
+    <div class="stats" id="wStats"></div>
+    <div class="days" id="days"></div>
+  </section>
 
-    <!-- MONTH -->
-    <section class="view" id="v-month">
-      <div class="top">
-        <h2>החודש</h2>
-        <button class="nav" id="mPrev" aria-label="החודש הקודם">›</button>
-        <span class="range" id="mRange"></span>
-        <button class="nav" id="mNext" aria-label="החודש הבא">‹</button>
-      </div>
-      <div class="card month"><div class="mgrid" id="mgrid"></div></div>
-    </section>
+  <!-- MONTH -->
+  <section class="view" id="v-month">
+    <div class="top">
+      <h2>החודש</h2>
+      <button class="nav" id="mPrev" aria-label="החודש הקודם">›</button>
+      <span class="range" id="mRange"></span>
+      <button class="nav" id="mNext" aria-label="החודש הבא">‹</button>
+    </div>
+    <div class="card month"><div class="mgrid" id="mgrid"></div></div>
+  </section>
 
-    <!-- GOALS -->
-    <section class="view" id="v-goals">
-      <div class="top"><h2>המטרות שלי</h2></div>
-      <div class="goals" id="goalsFull"></div>
-    </section>
-
-    <!-- FAMILY -->
-    <section class="view" id="v-family">
-      <div class="top"><h2>משפחה</h2></div>
-      <div class="card"><div class="empty" style="min-height:260px">
-        <svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.5-5.5 5.5-5.500S14 16.7 14 20M14.5 20c0-2.6 1.7-4.3 4-4.3 1.5 0 2.5.6 2.5 1.800V20"/></svg>
-        <b>דף המשפחה בדרך</b>
-        <span>כאן יופיעו אירועים, חופשות ומטרות משפחתיות, בתצוגת חודש מלאה שאפשר לשתף עם נוי. נבנה בשלב הבא.</span>
-      </div></div>
-    </section>
-  </main>
+  <!-- GOALS -->
+  <section class="view" id="v-goals">
+    <div class="top"><h2>המטרות שלי</h2></div>
+    <div class="goals page-goals" id="goalsFull"></div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -277,7 +277,6 @@ function nowJer(){
   return +p.hour%24;
 }
 function greeting(h){return h>=5&&h<12?'בוקר טוב':h>=12&&h<17?'צהריים טובים':h>=17&&h<22?'ערב טוב':'לילה טוב'}
-function heDate(iso){const [y,m,d]=iso.split('-').map(Number);const wd=new Date(iso+'T12:00:00Z').getUTCDay();return `${WD_LONG[wd]}, ${d} ב${MONTHS[m-1]} ${y}`}
 function streakOf(w){
   const byDate=Object.fromEntries(w.days.map(d=>[d.date,sc(d)]));
   const get=iso=>byDate[iso]!==undefined?byDate[iso]:(w.prior&&w.prior[iso])||0;
@@ -288,67 +287,106 @@ function streakOf(w){
 }
 function addDays(iso,k){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10)}
 
-function ringSvg(frac){const r=24,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="${r}"/><circle class="fg" cx="30" cy="30" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,frac))}" transform="rotate(-90 30 30)"/></svg>`}
-const FLAME='<svg class="flame" viewBox="0 0 24 24"><path d="M12 2c.4 3.2-1.6 4.8-3 6.600C7.5 10.3 6 12 6 14.6 6 18.2 8.7 21 12 21s6-2.8 6-6.400c0-2.4-1.2-4-2.4-5.3-.2 1.1-.8 1.9-1.7 2.3.5-3.3-.3-6.6-1.9-9.600z"/></svg>';
+function ringSvg(frac){const r=22,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c*(1-Math.min(1,frac))).toFixed(2)}"/></svg></div>`}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ltr=s=>esc(s).replace(/\d[\d.,:]*( ₪)?/g,m=>`<span dir="ltr">${m}</span>`);
+const DUMBBELL='<svg class="dumbbell" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.2" y="8" width="2.4" height="8" rx=".6"/><rect x="3.8" y="6" width="3" height="12" rx=".7"/><rect x="7" y="11" width="10" height="2" rx="1"/><rect x="17.2" y="6" width="3" height="12" rx=".7"/><rect x="20.4" y="8" width="2.4" height="8" rx=".6"/></svg>';
+const CLOUD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 19a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19 12.5a3.5 3.5 0 0 1-1 6.5H7.5z"/></svg>';
+let todayData=null;
+
+/* Hebrew date, e.g. יום חמישי, כ״ג בכסלו */
+function gematria(n){
+  const ones=['','א','ב','ג','ד','ה','ו','ז','ח','ט'], tens=['','י','כ','ל'];
+  let s; if(n===15) s='טו'; else if(n===16) s='טז'; else s=(tens[Math.floor(n/10)]||'')+(ones[n%10]||'');
+  return s.length===1? s+'׳' : s.slice(0,-1)+'״'+s.slice(-1);
+}
+function heDate(iso){
+  const dt=new Date(iso+'T12:00:00Z');
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('he-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long'}).formatToParts(dt).map(x=>[x.type,x.value]));
+  return `${WD_LONG[dt.getUTCDay()]}, ${gematria(+parts.day)} ב${parts.month}`;
+}
 
 function renderToday(){
   const w=cache[0]; if(!w) return;
   const t=w.days.find(d=>d.date===w.today)||w.days[0];
   $('greet').textContent=greeting(nowJer())+', אלאור';
   $('hdate').textContent=heDate(w.today);
-  const done=sc(t), s=w.summary;
+  const done=sc(t), s=w.summary, pct=Math.round(done/N*100), streak=streakOf(w);
+  $('demoBadge').classList.toggle('hide',!w.demo);
   $('kpis').innerHTML=
-    `<div class="kpi"><div><div class="k">ביצוע היום</div><div class="v">${done}<small> / ${N}</small></div></div>${ringSvg(done/N)}</div>`+
-    (()=>{const n=streakOf(w);const word=n===1||n===2;return `<div class="kpi"><div><div class="k">רצף</div><div class="v${word?' word':''}">${word?yamim(n):`${n} <small>ימים</small>`}</div><div class="s">ימים עם ${STREAK_MIN} מתוך ${N} לפחות</div></div>${FLAME}</div>`})() +
-    `<div class="kpi"><div><div class="k">אימוני כוח</div><div class="v">${s.strength}<small> / 3</small></div><div class="s">השבוע</div></div></div>`+
-    `<div class="kpi"><div><div class="k">מים</div><div class="v">${s.water}<small> / 5</small></div><div class="s">ימים השבוע</div></div></div>`;
+    `<article class="metric"><div><div class="k">ביצוע היום</div><div class="v" dir="ltr">${pct}%<small> · ${done}/${N}</small></div></div>${ringSvg(done/N)}</article>`+
+    `<article class="metric"><div><div class="k">רצף</div><div class="v">${streak===1||streak===2?yamim(streak):`${streak} <small>ימים</small>`}</div></div><span class="flame" aria-hidden="true">🔥</span></article>`+
+    `<article class="metric"><div><div class="k">אימוני כוח</div><div class="v" dir="ltr">${s.strength}<small> / 3</small></div></div>${DUMBBELL}</article>`;
   const idx=w.days.indexOf(t);
-  $('habitsCard').innerHTML=`<h3>ההרגלים של היום</h3>`+
+  $('habitsBody').innerHTML=
     HABITS.map(([k,e,l])=>`<button class="row ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}"><span class="lbl"><bdi>${e} ${l}</bdi></span><span class="end">${k==='strength'?`<span class="cnt">${s.strength}/3 השבוע</span>`:k==='sauna'?`<span class="cnt">${s.sauna}/2 השבוע</span>`:''}<span class="box">${t.checks[k]?'✓':''}</span></span></button>`).join('')+
     `<div class="sub">תוספים</div><div class="chips">`+SUPS.map(([k,l])=>`<button class="chip ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${l}</button>`).join('')+`</div>`;
-  const head=w.days.map(d=>`<th class="${d.isToday?'today':''}">${d.name}</th>`).join('');
-  const rows=HABITS.map(([k,e,l,short])=>`<tr><td class="nm">${e} ${short}</td>`+w.days.map((d,i)=>`<td class="${d.isToday?'today':''}"><button class="dot ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}" aria-label="${short}, ${d.name}">${d.checks[k]?'✓':''}</button></td>`).join('')+`</tr>`).join('');
-  const sup=`<tr class="sup"><td class="nm">💊 תוספים</td>`+w.days.map(d=>`<td>${SUPS.filter(([k])=>d.checks[k]).length}/${SUPS.length}</td>`).join('')+`</tr>`;
-  $('wgrid').innerHTML=`<table class="wg"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}${sup}</tbody></table>`;
-  renderGoalStrip();
+  const head=w.days.map(d=>`<th class="${d.isToday?'today':''}">${d.isToday?'היום':({ראשון:'א׳',שני:'ב׳',שלישי:'ג׳',רביעי:'ד׳',חמישי:'ה׳',שישי:'ו׳',שבת:'ש׳'})[d.name]}</th>`).join('');
+  const rows=HABITS.map(([k,e,l])=>`<tr><td class="nm"><bdi>${e} ${l}</bdi></td>`+w.days.map((d,i)=>`<td class="${d.isToday?'today':''}"><button class="dot ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}" aria-label="${l}, ${d.name}">${d.checks[k]?'✓':''}</button></td>`).join('')+`</tr>`).join('');
+  $('wgrid').innerHTML=`<table class="wg"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  renderSched(); renderTasks(); renderGoalStrip();
 }
 
+/* schedule + tasks */
+function renderSched(){
+  const d=todayData; if(!d){ $('schedBody').innerHTML='<div class="emptyline">טוען…</div>'; return }
+  const ev=d.events||[];
+  $('schedBody').innerHTML=ev.length?`<div class="tl">${ev.map(e=>`<div class="ev"><span class="mark"></span><div class="t" dir="ltr">${esc(e.time||'')}</div><div class="d">${esc(e.title)}</div></div>`).join('')}</div>`
+    :`<div class="emptyline">${d.eventsShared===false?'מסד «לו״ז» עדיין לא שותף עם החיבור.':'אין אירועים להיום.'}</div>`;
+}
+let addingTask=false;
+function renderTasks(){
+  const d=todayData; if(!d){ $('tasksBody').innerHTML='<div class="emptyline">טוען…</div>'; return }
+  const ts=d.tasks||[];
+  $('tasksBody').innerHTML=(ts.length?ts.map((t,i)=>`<button class="task ${t.done?'on':''}" data-ti="${i}"><span class="box">${t.done?'✓':''}</span><span>${esc(t.title)}</span></button>`).join('')
+      :`<div class="emptyline">${d.tasksShared===false?'מסד «משימות» עדיין לא שותף עם החיבור.':'אין משימות להיום.'}</div>`)+
+    (addingTask?`<input class="addin" id="taskIn" maxlength="200" placeholder="שם המשימה, ואז Enter">`:`<button class="add" id="taskAdd" type="button">+ משימה חדשה</button>`);
+  if(addingTask){const i=$('taskIn');i.focus();i.addEventListener('keydown',async e=>{
+    if(e.key==='Escape'){addingTask=false;renderTasks()}
+    if(e.key==='Enter'){const v=i.value.trim();if(!v){addingTask=false;renderTasks();return}
+      i.disabled=true;
+      try{const t=await api('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:v})});todayData.tasks.push(t)}
+      catch(err){toast('לא הצלחנו לשמור את המשימה: '+err.message)}
+      addingTask=false;renderTasks()}
+  });i.addEventListener('blur',()=>{if(!i.value.trim()&&!i.disabled){addingTask=false;renderTasks()}})}
+}
+$('tasksBody').addEventListener('click',async e=>{
+  if(e.target.closest('#taskAdd')){addingTask=true;renderTasks();return}
+  const b=e.target.closest('[data-ti]'); if(!b||!todayData) return;
+  const t=todayData.tasks[+b.dataset.ti]; const nv=!t.done; t.done=nv; renderTasks();
+  try{await api('/api/task/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id,value:nv})})}
+  catch(err){t.done=!nv;renderTasks();toast('השמירה ב־Notion נכשלה: '+err.message)}
+});
+async function loadToday(){ try{ todayData=await api('/api/today'); }catch(e){ todayData={tasks:[],events:[],tasksShared:false,eventsShared:false}; } renderSched(); renderTasks(); }
+
 /* ---------- goals ---------- */
-const AREAS=[['משפחה','g-fam','🏠'],['בריאות','g-hlt','♡'],['הכנסה','g-inc','₪'],['התפתחות','g-grw','🌱']];
-const SHORT={
- '3 אימוני כוח בשבוע עם מדרגות':'אימוני כוח בשבוע','סאונה פעמיים בשבוע':'סאונות בשבוע','לפחות 120 גרם חלבון יומי':'120 גרם חלבון ביום',
- '2.5 ליטר מים ביום לפחות 5 ימים בשבוע':'2.5 ליטר מים','10,000 צעדים ביום בממוצע שבועי':'10,000 צעדים ביום','לפחות 7 שעות שינה ב-5 מתוך 7 לילות':'שינה של 7 שעות ומעלה',
- 'במיטה עד 22:00 לפחות 5 לילות בשבוע':'במיטה עד 22:00','2 דייטים בבית בכל חודש':'דייטים בבית','2 דייטים בחוץ בכל חודש':'דייטים בחוץ',
- 'חופשה זוגית אחת בשנה של לפחות 2 לילות':'חופשה זוגית','2 חופשות משפחתיות גדולות בשנה':'חופשות משפחתיות','סוף שבוע משפחתי מחוץ לבית פעם בעונה':'סוף שבוע משפחתי',
- 'תכנון ונעילת תאריכים פעם ברבעון':'נעילת תאריכים','2 לקוחות חדשים כל חודש':'לקוחות חדשים','30,000 ₪ נטו בחודש':'הכנסה חודשית נטו','להביא לקוח ראשון':'לקוח ראשון',
- 'כלי AI חדש ליעול כל חודש':'כלי AI חדש בחודש','לפחות 15 ביקורות גוגל חדשות':'ביקורות בגוגל','12 ספרים בשנה':'12 ספרים בשנה','סיכום לכל ספר שסיימתי':'סיכום לכל ספר',
- 'כלי AI חדש אחד בחודש שנלמד ונוסה':'כלי AI חדש בחודש','סקירה שבועית קצרה':'סקירה שבועית','פרק פודקאסט אחד בשבוע עם צעד יישום אחד':'פרק פודקאסט בשבוע'};
+const AREAS=[
+ ['משפחה','g-fam','<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',''],
+ ['בריאות','g-hlt','<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.2-8.2C1 10.2 2.2 6.8 5.5 6.2 7.4 5.9 9 7 12 9.5 15 7 16.6 5.9 18.5 6.2c3.3.6 4.5 4 2.7 6.6C19 16.6 12 21 12 21z"/></svg>',''],
+ ['הכנסה','g-inc','<svg viewBox="0 0 24 24"><path d="M4 19V8m5 11V5m5 14V10m5 9V3"/></svg>','ארזי מיטב'],
+ ['התפתחות','g-grw','<svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c2-3 5-5 8-6-1 4-3 6-8 6zm0 0C10 8 7 6 4 5c1 4 3 6 8 6zM7 21h10"/></svg>','']];
 function goalProg(g){
   const s=cache[0]&&cache[0].summary; if(!s) return null;
   const t=g.title;
-  if(/אימוני כוח/.test(t)) return {p:s.strength/3, txt:`${s.strength}/3 השבוע`};
-  if(/סאונה/.test(t)) return {p:s.sauna/2, txt:`${s.sauna}/2 השבוע`};
-  if(/חלבון/.test(t)) return {p:s.protein/7, txt:yamimOf(s.protein,7)};
-  if(/מים/.test(t)) return {p:s.water/5, txt:yamimOf(s.water,5)};
-  if(/צעדים/.test(t)) return {p:s.steps/7, txt:yamimOf(s.steps,7)};
+  if(/אימוני כוח/.test(t)) return s.strength/3;
+  if(/סאונה/.test(t)) return s.sauna/2;
+  if(/חלבון/.test(t)) return s.protein/7;
+  if(/ליטר מים/.test(t)) return s.water/5;
+  if(/צעדים/.test(t)) return s.steps/7;
+  if(g.targetNum&&g.current!=null) return g.current/g.targetNum;
   return null;
 }
-function goalCards(limit){
+function goalCards(){
   const g=(goalsData&&goalsData.goals)||[];
-  return AREAS.map(([a,cls,ic])=>{
-    let list=g.filter(x=>x.area===a&&x.status!=='הושלם');
-    list=list.map(x=>({x,pr:goalProg(x)})).sort((p,q)=>(q.pr?1:0)-(p.pr?1:0));
-    if(limit) list=list.slice(0,3);
-    const rows=list.map(({x,pr})=>{
-      const lab=limit?(SHORT[x.title]||x.title):x.title;
-      if(pr){const pc=Math.round(Math.min(1,pr.p)*100);return `<div class="grow"><div class="t"><span>${lab}</span><span>${pc}%</span></div><div class="tr"><i style="width:${pc}%"></i></div>${limit?'':`<div class="tg">${pr.txt}</div>`}</div>`}
-      return `<div class="grow"><div class="t"><span>${lab}</span><span>${x.target||''}</span></div></div>`;
-    }).join('');
-    return `<div class="gcard ${cls}"><h3>${ic} ${a}</h3>${rows||'<div class="grow"><div class="t"><span>אין מטרות להצגה</span></div></div>'}</div>`;
+  return AREAS.map(([a,cls,ic,who])=>{
+    const rows=g.filter(x=>x.area===a&&x.status!=='הושלם').map(x=>{
+      const p=goalProg(x), pc=p==null?null:Math.round(Math.min(1,p)*100);
+      return `<div class="grow"><div class="t"><span>${ltr(x.title)}</span>${pc==null?'<b class="na">—</b>':`<b>${pc}%</b>`}</div><div class="bar"><i style="width:${pc||0}%"></i></div></div>`}).join('');
+    return `<article class="gcard ${cls}"><h4>${ic}${a}</h4>${who?`<div class="who">${who}</div>`:''}<div class="glist">${rows||'<div class="emptyline">אין מטרות להצגה</div>'}</div></article>`;
   }).join('');
 }
-function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards(true) }
-function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards(false) }
+function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards() }
+function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards() }
 async function loadGoals(){ try{ if(!goalsData) goalsData=await api('/api/goals'); renderGoalStrip(); renderGoalsFull(); }catch(e){ showErr('לא הצלחנו לטעון את המטרות: '+e.message) } }
 
 /* ---------- week ---------- */
@@ -380,7 +418,7 @@ async function toggle(off,i,k){
   catch(e){ d.checks[k]=!nv; w.summary=sumOf(w.days); rerender(); toast('השמירה ב־Notion נכשלה: '+e.message) }
 }
 function rerender(){ if(view==='today') renderToday(); else if(view==='week') renderWeek(); else if(view==='goals') renderGoalsFull(); }
-['habitsCard','wgrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggle(0,+b.dataset.i,b.dataset.k)}));
+['habitsBody','wgrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggle(0,+b.dataset.i,b.dataset.k)}));
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggle(wOff,+b.dataset.i,b.dataset.k)});
 $('wPrev').onclick=()=>{wOff--;renderWeek()}; $('wNext').onclick=()=>{wOff++;renderWeek()}; $('wNow').onclick=()=>{wOff=0;renderWeek()};
 
@@ -404,7 +442,7 @@ $('mPrev').onclick=()=>{mOff--;renderMonth()}; $('mNext').onclick=()=>{mOff++;re
 function paintWeather(w){
   if(!w || w.temp==null) return false;
   const word=w.word||(WCODE.find(([codes])=>codes.includes(w.code))||[0,'מזג אוויר'])[1];
-  $('wchip').textContent=`נתניה · ${w.temp}° · ${word}`;
+  $('wchip').innerHTML=`${CLOUD}${w.temp}°`; $('wchip').title=`נתניה · ${word}`;
   $('wchip').classList.remove('hide');
   return true;
 }
@@ -423,9 +461,10 @@ function show(v){
 }
 $('side').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)show(b.dataset.v)});
 async function init(){ try{ await getWeek(0,true); showErr(''); renderToday(); }catch(e){ showErr('לא הצלחנו לטעון את הנתונים: '+e.message) } }
-init(); loadGoals().then(renderToday); loadWeather();
+{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth()}}
+init(); loadGoals().then(renderToday); loadToday(); loadWeather();
 setInterval(()=>{ if(!document.hidden&&(view==='today'||view==='week')){ getWeek(0,true).then(()=>{ if(view==='today')renderToday(); else renderWeek() }).catch(()=>{}) } },120000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today') init() });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today'){ init(); loadToday() } });
 </script>
 </body>
 </html>

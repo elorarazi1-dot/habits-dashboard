@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הלוח שלי — סקיצה</title>
+<style>
+@font-face{font-family:'Heebo';font-style:normal;font-weight:400;font-display:block;src:url('fonts/heebo-400.ttf') format('truetype')}
+@font-face{font-family:'Heebo';font-style:normal;font-weight:500;font-display:block;src:url('fonts/heebo-500.ttf') format('truetype')}
+@font-face{font-family:'Heebo';font-style:normal;font-weight:600;font-display:block;src:url('fonts/heebo-600.ttf') format('truetype')}
+@font-face{font-family:'Heebo';font-style:normal;font-weight:700;font-display:block;src:url('fonts/heebo-700.ttf') format('truetype')}
+@font-face{font-family:'Heebo';font-style:normal;font-weight:800;font-display:block;src:url('fonts/heebo-800.ttf') format('truetype')}
+:root{
+  --bg:#F6F1E7; --card:#FFFbf4; --head:#EDE6D6; --ink:#2F4A3A; --muted:#6B7A6E;
+  --sage:#A9B8A0; --accent:#1F6F6B; --line:#E4DCCB;
+  --shadow:0 1px 2px rgba(47,74,58,.05), 0 8px 22px rgba(47,74,58,.07);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Heebo',system-ui,sans-serif;line-height:1.3}
+button{font-family:inherit;border:0;background:none;cursor:default}
+.page{width:1600px;height:1000px;padding:16px 22px 12px;display:flex;flex-direction:column;overflow:hidden}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:flex-start;gap:22px;height:42px;flex:none;margin-bottom:10px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.2px;color:var(--ink)}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:6px}
+nav a{display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}
+nav a.on{background:var(--accent);color:#fff}
+
+/* hero */
+.hero{position:relative;height:236px;border-radius:24px;overflow:hidden;flex:none;box-shadow:var(--shadow)}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg, rgba(16,36,32,.10) 0%, rgba(16,36,32,.12) 42%, rgba(20,40,36,.55) 100%)}
+.greet{position:absolute;top:36px;right:40px;text-align:right;color:#F6F1E7;z-index:1}
+.greet h1{font-size:44px;font-weight:800;letter-spacing:-.4px;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.greet p{margin-top:8px;font-size:18px;font-weight:500;opacity:.95}
+.wchip{direction:ltr;position:absolute;top:48px;left:28px;z-index:1;display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);color:#F6F1E7;border-radius:999px;padding:8px 16px 8px 14px;
+  font-size:18px;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+.wchip svg{width:22px;height:22px;flex:none;stroke:#F6F1E7;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* metrics overlapping hero */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:-46px 28px 0;position:relative;z-index:2;flex:none}
+.metric{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;min-height:90px}
+.metric .k{font-size:15px;font-weight:600;color:var(--muted)}
+.metric .v{font-size:28px;font-weight:800;line-height:1.1;margin-top:2px}
+.metric .v small{font-size:15px;font-weight:600;color:var(--muted)}
+.ring{width:58px;height:58px;flex:none}
+.ring{direction:ltr}.ring svg{width:58px;height:58px;transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:#E4DCCB}
+.ring .fg{stroke:var(--accent);stroke-linecap:round}
+.ring .pct{transform:none;font-size:12px;font-weight:800;fill:var(--ink)}
+.flame{font-size:26px;line-height:1;flex:none;filter:saturate(.85)}
+
+/* mid row */
+.mid{display:grid;grid-template-columns:1.15fr 1.25fr 1fr 1fr;gap:14px;margin-top:14px;flex:none;min-height:0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card h3{background:var(--head);padding:8px 14px;font-size:14.5px;font-weight:700;color:var(--ink);flex:none}
+.card .body{padding:8px 14px 10px;flex:1}
+
+/* habits today */
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5.5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:500}
+.row:last-child{border-bottom:0}
+.box{width:18px;height:18px;border-radius:6px;border:1.8px solid #C9BFAE;background:#fff;flex:none;display:grid;place-items:center}
+.row.on .box,.task.on .box{background:var(--accent);border-color:var(--accent)}
+.row.on .box::after,.task.on .box::after{content:"✓";color:#fff;font-size:11px;font-weight:700;line-height:1}
+.sub{font-size:12.5px;font-weight:700;color:var(--accent);margin:8px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.4px solid var(--accent);color:var(--accent);border-radius:9px;padding:4px 9px;font-size:12px;font-weight:600;background:transparent}
+.chip.on{background:var(--accent);color:#fff}
+
+/* week grid */
+table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
+.wg th{font-weight:600;color:var(--muted);padding:2px 0 6px;text-align:center;font-size:12px}
+.wg th.today{color:var(--accent);font-weight:800}
+.wg td{text-align:center;padding:3px 0}
+.wg td.nm{text-align:start;font-weight:600;white-space:nowrap;padding-inline-end:8px;font-size:12.5px}
+.dot{width:20px;height:20px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#EDE6D6;color:#fff;font-size:11px;font-weight:700}
+.dot.on{background:var(--accent)}
+.dot.on::after{content:"✓"}
+.wg td.today .dot:not(.on){box-shadow:0 0 0 1.6px var(--accent) inset}
+
+/* schedule */
+.tl{display:flex;flex-direction:column;gap:0;position:relative;padding-inline-start:4px}
+.tl::before{content:"";position:absolute;top:8px;bottom:8px;inset-inline-start:11px;width:2px;background:#E0D6C4;border-radius:2px}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;padding:6px 0;position:relative}
+.ev .t{font-weight:700;font-size:12.5px;color:var(--accent);padding-top:1px}
+.ev .d{font-size:13px;font-weight:500}
+.ev .mark{position:absolute;inset-inline-start:6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--accent);z-index:1}
+.ev:first-child .mark{background:var(--accent)}
+
+/* tasks */
+.task{display:flex;align-items:center;gap:8px;padding:6.5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:500}
+.task:last-of-type{border-bottom:0}
+.task.on{color:var(--muted)}
+.task.on span{text-decoration:line-through}
+.add{margin-top:8px;width:100%;border:1.5px dashed #C9BFAE;color:var(--accent);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;background:transparent}
+
+/* goals */
+.gwrap{margin-top:12px;flex:1;min-height:0;display:flex;flex-direction:column}
+.gwrap > .label{font-size:15px;font-weight:800;margin-bottom:8px;padding-inline-start:2px}
+.goals{display:grid;grid-template-columns:1fr 1.55fr 1fr 1fr;gap:12px;flex:1;min-height:0}
+.gcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 14px 10px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.gcard h4{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.gcard h4 svg{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gcard .who{font-size:11.5px;font-weight:600;color:var(--accent);margin:-1px 0 6px}
+.glist{display:flex;flex-direction:column;gap:5px}
+.g-hlt .glist{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;flex:1}
+.grow .t{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:500;line-height:1.25}
+.grow .t b{font-weight:700;color:var(--accent);flex:none}
+.bar{height:4px;border-radius:4px;background:#E8E1D2;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.g-fam{background:#F3F2EA}
+.g-hlt{background:#F0F4EF}
+.g-inc{background:#F3F6F3}
+.g-grw{background:#F2F3EB}
+
+/* weekly review */
+
+.dumbbell{width:30px;height:30px;fill:var(--accent);flex:none}
+.grow .t span:first-child{min-width:0}
+.g-hlt .grow .t{font-size:11px}
+.g-hlt .bar{margin-top:2px}
+
+.review{margin-top:10px;flex:none;text-align:center;background:#EDE6D6;border-radius:12px;padding:7px 16px;font-size:13.5px;font-weight:500;color:var(--ink)}
+.review b{font-weight:700;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="brand">הלוח <span>שלי</span></div>
+    <nav>
+      <a class="on" href="#">היום</a>
+      <a href="#">שבוע</a>
+      <a href="#">חודש</a>
+      <a href="#">מטרות</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <img src="hero.jpg" alt="">
+    <div class="shade"></div>
+    <div class="wchip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 19a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19 12.5a3.5 3.5 0 0 1-1 6.5H7.5z"/></svg>
+      17°
+    </div>
+    <div class="greet">
+      <h1>בוקר טוב, אלאור</h1>
+      <p>יום חמישי, י״ג בכסלו</p>
+    </div>
+  </div>
+
+  <section class="metrics">
+    <article class="metric">
+      <div>
+        <div class="k">ביצוע היום</div>
+        <div class="v" dir="ltr">78%<small> · 7/9</small></div>
+      </div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 58 58">
+          <circle class="bg" cx="29" cy="29" r="22"/>
+          <circle class="fg" cx="29" cy="29" r="22" stroke-dasharray="138.23" stroke-dashoffset="30.41"/>
+        </svg>
+      </div>
+    </article>
+    <article class="metric">
+      <div>
+        <div class="k">רצף</div>
+        <div class="v">5 <small>ימים</small></div>
+      </div>
+      <span class="flame" aria-hidden="true">🔥</span>
+    </article>
+    <article class="metric">
+      <div>
+        <div class="k">אימוני כוח</div>
+        <div class="v" dir="ltr">2<small> / 3</small></div>
+      </div>
+      <svg class="dumbbell" viewBox="0 0 24 24" aria-hidden="true">
+  <rect x="1.2" y="8" width="2.4" height="8" rx=".6"/>
+  <rect x="3.8" y="6" width="3" height="12" rx=".7"/>
+  <rect x="7" y="11" width="10" height="2" rx="1"/>
+  <rect x="17.2" y="6" width="3" height="12" rx=".7"/>
+  <rect x="20.4" y="8" width="2.4" height="8" rx=".6"/>
+</svg>
+    </article>
+  </section>
+
+  <section class="mid">
+    <article class="card">
+      <h3>ההרגלים של היום</h3>
+      <div class="body">
+        <div class="row"><span>💪 אימון כוח ומדרגות</span><span class="box"></span></div>
+        <div class="row"><span>🧖 סאונה</span><span class="box"></span></div>
+        <div class="row on"><span>💧 2.5 ליטר מים</span><span class="box"></span></div>
+        <div class="row on"><span>🥩 120 גרם חלבון</span><span class="box"></span></div>
+        <div class="row on"><span>👣 10,000 צעדים</span><span class="box"></span></div>
+        <div class="sub">תוספים</div>
+        <div class="chips">
+          <span class="chip on">אומגה 3</span>
+          <span class="chip on">קריאטין</span>
+          <span class="chip on">מגנזיום</span>
+          <span class="chip on">רעמת אריה</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>השבוע שלי</h3>
+      <div class="body">
+        <table class="wg">
+          <thead>
+            <tr>
+              <th></th>
+              <th>א׳</th><th>ב׳</th><th>ג׳</th><th>ד׳</th>
+              <th class="today">ה׳</th>
+              <th>ו׳</th><th>ש׳</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="nm">💪 אימון כוח ומדרגות</td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot on"></div></td>
+              <td class="today"><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+            </tr>
+            <tr>
+              <td class="nm">🧖 סאונה</td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td class="today"><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+            </tr>
+            <tr>
+              <td class="nm">💧 2.5 ליטר מים</td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+              <td class="today"><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+            </tr>
+            <tr>
+              <td class="nm">🥩 120 גרם חלבון</td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td class="today"><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+            </tr>
+            <tr>
+              <td class="nm">👣 10,000 צעדים</td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td class="today"><div class="dot on"></div></td>
+              <td><div class="dot"></div></td>
+              <td><div class="dot"></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>לו״ז היום</h3>
+      <div class="body">
+        <div class="tl">
+          <div class="ev"><span class="mark"></span><div class="t" dir="ltr">07:30</div><div class="d">תכנון הבוקר</div></div>
+          <div class="ev"><span class="mark"></span><div class="t" dir="ltr">09:00</div><div class="d">פגישת עבודה</div></div>
+          <div class="ev"><span class="mark"></span><div class="t" dir="ltr">13:00</div><div class="d">ארוחת צהריים</div></div>
+          <div class="ev"><span class="mark"></span><div class="t" dir="ltr">18:00</div><div class="d">אימון כוח</div></div>
+          <div class="ev"><span class="mark"></span><div class="t" dir="ltr">21:30</div><div class="d">הכנה לשינה</div></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>משימות היום</h3>
+      <div class="body">
+        <div class="task on"><span class="box"></span><span>לסגור הצעת מחיר ללקוח</span></div>
+        <div class="task"><span class="box"></span><span>לתאם דייט בבית השבוע</span></div>
+        <div class="task"><span class="box"></span><span>אימון כוח בשעה <span dir="ltr">18:00</span></span></div>
+        <div class="task"><span class="box"></span><span>להכין נקודות לסיכום השבועי</span></div>
+        <button class="add" type="button">+ משימה חדשה</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="gwrap">
+    <div class="label">מטרות</div>
+    <div class="goals">
+
+      <article class="gcard g-fam">
+        <h4>
+          <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+          משפחה
+        </h4>
+        <div class="glist">
+          <div class="grow"><div class="t"><span>2 דייטים בבית ו־2 בחוץ בחודש</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>חופשה זוגית של 2 לילות ומעלה בשנה</span><b>0%</b></div><div class="bar"><i style="width:0%"></i></div></div>
+          <div class="grow"><div class="t"><span>2 חופשות משפחתיות גדולות בשנה</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>סופ״ש משפחתי בכל עונה</span><b>25%</b></div><div class="bar"><i style="width:25%"></i></div></div>
+        </div>
+      </article>
+
+      <article class="gcard g-hlt">
+        <h4>
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.2-8.2C1 10.2 2.2 6.8 5.5 6.2 7.4 5.9 9 7 12 9.5 15 7 16.6 5.9 18.5 6.2c3.3.6 4.5 4 2.7 6.6C19 16.6 12 21 12 21z"/></svg>
+          בריאות
+        </h4>
+        <div class="glist">
+          <div class="grow"><div class="t"><span><span dir="ltr">2.5</span> ליטר מים, 5 ימים בשבוע</span><b>20%</b></div><div class="bar"><i style="width:20%"></i></div></div>
+          <div class="grow"><div class="t"><span>120 גרם חלבון ביום</span><b>43%</b></div><div class="bar"><i style="width:43%"></i></div></div>
+          <div class="grow"><div class="t"><span>קינוחים עד 2 בשבוע</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>מזון מעובד עד 2 בשבוע</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>ממוצע שבועי של <span dir="ltr">10,000</span> צעדים</span><b>60%</b></div><div class="bar"><i style="width:60%"></i></div></div>
+          <div class="grow"><div class="t"><span>3 אימוני כוח בשבוע כולל מדרגות</span><b>67%</b></div><div class="bar"><i style="width:67%"></i></div></div>
+          <div class="grow"><div class="t"><span>סאונה פעמיים בשבוע</span><b>100%</b></div><div class="bar"><i style="width:100%"></i></div></div>
+          <div class="grow"><div class="t"><span>7 שעות שינה ב־5 מתוך 7 לילות</span><b>40%</b></div><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="grow"><div class="t"><span>במיטה עד <span dir="ltr">22:00</span> ב־5 לילות</span><b>20%</b></div><div class="bar"><i style="width:20%"></i></div></div>
+          <div class="grow"><div class="t"><span>שקילה ומדידת מותניים כל שבועיים</span><b>80%</b></div><div class="bar"><i style="width:80%"></i></div></div>
+          <div class="grow"><div class="t"><span>תמונה חודשית</span><b>0%</b></div><div class="bar"><i style="width:0%"></i></div></div>
+          <div class="grow"><div class="t"><span>75 ק״ג עד <span dir="ltr">26.8.2027</span></span><b>35%</b></div><div class="bar"><i style="width:35%"></i></div></div>
+        </div>
+      </article>
+
+      <article class="gcard g-inc">
+        <h4>
+          <svg viewBox="0 0 24 24"><path d="M4 19V8m5 11V5m5 14V10m5 9V3"/></svg>
+          הכנסה
+        </h4>
+        <div class="who">ארזי מיטב</div>
+        <div class="glist">
+          <div class="grow"><div class="t"><span><span dir="ltr">30,000 ₪</span> נטו בחודש</span><b>70%</b></div><div class="bar"><i style="width:70%"></i></div></div>
+          <div class="grow"><div class="t"><span>2 לקוחות חדשים בחודש</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>כלי AI חדש בעבודה כל חודש</span><b>0%</b></div><div class="bar"><i style="width:0%"></i></div></div>
+          <div class="grow"><div class="t"><span>15 ביקורות בגוגל עד יוני 2027</span><b>40%</b></div><div class="bar"><i style="width:40%"></i></div></div>
+        </div>
+      </article>
+
+      <article class="gcard g-grw">
+        <h4>
+          <svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c2-3 5-5 8-6-1 4-3 6-8 6zm0 0C10 8 7 6 4 5c1 4 3 6 8 6zM7 21h10"/></svg>
+          התפתחות
+        </h4>
+        <div class="glist">
+          <div class="grow"><div class="t"><span>12 ספרים בשנה עם סיכום</span><b>25%</b></div><div class="bar"><i style="width:25%"></i></div></div>
+          <div class="grow"><div class="t"><span>פודקאסט שבועי עם צעד לביצוע</span><b>50%</b></div><div class="bar"><i style="width:50%"></i></div></div>
+          <div class="grow"><div class="t"><span>3 אוטומציות AI עד <span dir="ltr">26.8.2027</span></span><b>33%</b></div><div class="bar"><i style="width:33%"></i></div></div>
+          <div class="grow"><div class="t"><span>כלי AI חדש כל חודש</span><b>0%</b></div><div class="bar"><i style="width:0%"></i></div></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="review"><b>סיכום שבועי</b> · יום שישי · 10 דקות: מה עבד, מה משפרים</div>
+
+</div>
+</body>
+</html>
