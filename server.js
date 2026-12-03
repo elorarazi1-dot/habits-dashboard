@@ -185,6 +185,13 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
     if (u.pathname === '/api/toggle' && req.method === 'POST') return send(res, 200, await apiToggle(await readBody(req)));
     if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/index.html')), 'text/html; charset=utf-8');
+    if (u.pathname.startsWith('/img/')) {
+      const fp = path.join(__dirname, 'public', path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, ''));
+      if (!fp.startsWith(path.join(__dirname, 'public') + path.sep) || !fs.existsSync(fp) || !fs.statSync(fp).isFile()) return send(res, 404, { error: 'not found' });
+      const ext = path.extname(fp).toLowerCase();
+      const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+      return send(res, 200, fs.readFileSync(fp), types[ext] || 'application/octet-stream', { 'Cache-Control': 'public, max-age=86400' });
+    }
     send(res, 404, { error: 'not found' });
   } catch (e) {
     send(res, e.status && e.status < 600 ? e.status : 500, { error: e.message });

@@ -1,5 +1,32 @@
 [
  {
+  "title": "2 דייטים בבית בכל חודש",
+  "area": "משפחה",
+  "sub": "זוגיות",
+  "status": "פעיל",
+  "target": "2 בחודש",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "2 דייטים בחוץ בכל חודש",
+  "area": "משפחה",
+  "sub": "זוגיות",
+  "status": "פעיל",
+  "target": "2 בחודש",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "סוף שבוע משפחתי מחוץ לבית פעם בעונה",
+  "area": "משפחה",
+  "sub": "חוויות",
+  "status": "פעיל",
+  "target": "4 בשנה",
+  "targetNum": null,
+  "current": null
+ },
+ {
   "title": "3 אימוני כוח בשבוע עם מדרגות",
   "area": "בריאות",
   "sub": "כושר",
@@ -36,11 +63,56 @@
   "current": null
  },
  {
-  "title": "10,000 צעדים ביום בממוצע שבועי",
-  "area": "בריאות",
-  "sub": "תזונה",
+  "title": "2 לקוחות חדשים כל חודש",
+  "area": "הכנסה",
+  "sub": "ארזי מיטב",
   "status": "פעיל",
-  "target": "10,000 צעדים ביום",
+  "target": "2 בחודש",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "30,000 ₪ נטו בחודש",
+  "area": "הכנסה",
+  "sub": "ארזי מיטב",
+  "status": "פעיל",
+  "target": "30,000 ₪ נטו",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "להביא לקוח ראשון",
+  "area": "הכנסה",
+  "sub": "אקו טיוב",
+  "status": "פעיל",
+  "target": "לקוח אחד",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "12 ספרים בשנה",
+  "area": "התפתחות",
+  "sub": "למידה",
+  "status": "פעיל",
+  "target": "12 בשנה",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "כלי AI חדש אחד בחודש שנלמד ונוסה",
+  "area": "התפתחות",
+  "sub": "AI",
+  "status": "פעיל",
+  "target": "1 בחודש",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "סקירה שבועית קצרה",
+  "area": "התפתחות",
+  "sub": "כללי",
+  "status": "פעיל",
+  "target": "10 דקות בשבוע",
   "targetNum": null,
   "current": null
  }
