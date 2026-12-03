@@ -1,0 +1,47 @@
+[
+ {
+  "title": "3 אימוני כוח בשבוע עם מדרגות",
+  "area": "בריאות",
+  "sub": "כושר",
+  "status": "פעיל",
+  "target": "3 בשבוע",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "סאונה פעמיים בשבוע",
+  "area": "בריאות",
+  "sub": "כושר",
+  "status": "פעיל",
+  "target": "2 בשבוע",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "לפחות 120 גרם חלבון יומי",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "120 גרם ביום",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "2.5 ליטר מים ביום לפחות 5 ימים בשבוע",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "5 ימים בשבוע",
+  "targetNum": null,
+  "current": null
+ },
+ {
+  "title": "10,000 צעדים ביום בממוצע שבועי",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "10,000 צעדים ביום",
+  "targetNum": null,
+  "current": null
+ }
+]

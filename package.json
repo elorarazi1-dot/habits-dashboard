@@ -1,0 +1,8 @@
+{
+  "name": "habits-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hebrew RTL weekly habits dashboard backed by Notion",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
