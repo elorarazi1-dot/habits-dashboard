@@ -194,7 +194,12 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {
-    send(res, e.status && e.status < 600 ? e.status : 500, { error: e.message });
+    let msg = e.message || 'שגיאה';
+    const notFound = /object_not_found|Could not find (data_source|page|database)/i.test(msg);
+    if (notFound) {
+      msg = 'החיבור לנושן פעיל, אבל הדפים עדיין לא שותפו עם החיבור Dashboard. צריך לשתף את «הלוח שלי» (כולל מסד «ימים») ואת מסד «מטרות».';
+    }
+    send(res, e.status && e.status < 600 ? e.status : 500, { error: msg, code: notFound ? 'not_shared' : undefined });
   }
 });
 server.listen(PORT, () => console.log(`habits dashboard on :${PORT} (${DEMO ? 'DEMO mode' : 'live Notion'})`));
