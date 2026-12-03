@@ -24,6 +24,9 @@ const PROPS = {
   magnesium: '💊 מגנזיום',
   lionsmane: '💊 רעמת אריה',
 };
+// items that count toward the daily completion % and the streak (all 9 existing items)
+const DAILY = ['strength', 'sauna', 'water', 'protein', 'steps', 'omega', 'creatine', 'magnesium', 'lionsmane'];
+const STREAK_MIN = 0.8;
 const DATE_PROP = 'תאריך';
 const DOW_PROP = 'יום בשבוע';
 const IMG_PROP = 'תמונת היום';
@@ -95,7 +98,7 @@ function demoDays(from, to) {
   const out = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     if (d < '2026-11-29' || d > '2026-12-31') continue;
-    const base = demoSnapshot[d] || Object.fromEntries(Object.keys(PROPS).map(k => [k, false]));
+    const base = { ...Object.fromEntries(Object.keys(PROPS).map(k => [k, false])), ...(demoSnapshot[d] || {}) };
     out.push({ id: 'demo-' + d, date: d, checks: { ...base, ...(demoState[d] || {}) }, image: null });
   }
   return out;
@@ -104,7 +107,7 @@ function demoDays(from, to) {
 // ---------- API ----------
 function summarize(days) {
   const c = k => days.filter(d => d.checks[k]).length;
-  return { strength: c('strength'), sauna: c('sauna'), water: c('water'), protein: c('protein'), steps: c('steps') };
+  return Object.fromEntries(Object.keys(PROPS).map(k => [k, c(k)]));
 }
 async function apiWeek(offset) {
   const today = todayISO();
@@ -117,7 +120,13 @@ async function apiWeek(offset) {
     const date = addDays(start, i);
     days.push({ ...(byDate[date] || { id: null, checks: Object.fromEntries(Object.keys(PROPS).map(k => [k, false])), image: null }), date, name: HE_DAYS[i], isToday: date === today });
   }
-  return { start, end, today, days, summary: summarize(days), demo: DEMO };
+  const out = { start, end, today, days, summary: summarize(days), demo: DEMO };
+  if (offset === 0) {
+    // daily scores for the 60 days before this week, so the client can compute the streak live
+    const prior = await getDays(addDays(start, -60), addDays(start, -1));
+    out.prior = Object.fromEntries(prior.map(d => [d.date, DAILY.filter(k => d.checks[k]).length]));
+  }
+  return out;
 }
 async function apiMonth(ym) {
   const today = todayISO();
@@ -156,6 +165,15 @@ async function apiToggle(body) {
   return { ok: true };
 }
 
+let weatherCache = { at: 0, data: null };
+async function apiWeather() {
+  if (weatherCache.data && Date.now() - weatherCache.at < 15 * 60 * 1000) return weatherCache.data;
+  const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.33&longitude=34.86&current=temperature_2m,weather_code&timezone=Asia%2FJerusalem');
+  const j = await r.json();
+  weatherCache = { at: Date.now(), data: { temp: Math.round(j.current.temperature_2m), code: j.current.weather_code } };
+  return weatherCache.data;
+}
+
 const DEMO_GOALS = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-goals.json'), 'utf8'));
 
 // ---------- HTTP ----------
@@ -182,6 +200,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/week') return send(res, 200, await apiWeek(parseInt(u.searchParams.get('offset') || '0', 10) || 0));
     if (u.pathname === '/api/month') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
+    if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
     if (u.pathname === '/api/toggle' && req.method === 'POST') return send(res, 200, await apiToggle(await readBody(req)));
     if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/index.html')), 'text/html; charset=utf-8');
