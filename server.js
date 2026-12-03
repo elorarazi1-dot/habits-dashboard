@@ -2,6 +2,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns');
+try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 const demoSnapshot = require('./demo-data');
 
 const PORT = process.env.PORT || 3000;
@@ -166,13 +168,58 @@ async function apiToggle(body) {
 }
 
 let weatherCache = { at: 0, data: null };
+const WUA = 'habits-dashboard/1.0 (+https://elor-habits-dashboard.onrender.com)';
+const WCODE_HE = [[0,'שמיים בהירים'],[1,'בהיר ברובו'],[2,'מעונן חלקית'],[3,'מעונן'],[45,'ערפל'],[48,'ערפל'],[51,'טפטוף'],[53,'טפטוף'],[55,'טפטוף'],[56,'טפטוף'],[57,'טפטוף'],[61,'גשם'],[63,'גשם'],[65,'גשם'],[66,'גשם קפוא'],[67,'גשם קפוא'],[71,'שלג'],[73,'שלג'],[75,'שלג'],[77,'שלג'],[80,'ממטרים'],[81,'ממטרים'],[82,'ממטרים'],[85,'שלג'],[86,'שלג'],[95,'סופת רעמים'],[96,'סופת רעמים'],[99,'סופת רעמים']];
+function wordForCode(code) {
+  const hit = WCODE_HE.find(([c]) => c === code);
+  return hit ? hit[1] : 'מזג אוויר';
+}
+function wordFromText(desc) {
+  const d = String(desc || '').toLowerCase();
+  if (/thunder|ברק/.test(d)) return 'סופת רעמים';
+  if (/snow|sleet|שלג/.test(d)) return 'שלג';
+  if (/drizzle|טפטוף/.test(d)) return 'טפטוף';
+  if (/shower|rain|גשם/.test(d)) return 'גשם';
+  if (/fog|mist|ערפל/.test(d)) return 'ערפל';
+  if (/overcast|cloudy|מעונן/.test(d) && /partly|חלק/.test(d)) return 'מעונן חלקית';
+  if (/overcast|cloudy|מעונן/.test(d)) return 'מעונן';
+  if (/clear|sunny|בהיר/.test(d)) return 'שמיים בהירים';
+  return 'מזג אוויר';
+}
+async function fetchOpenMeteo() {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=32.33&longitude=34.86&current=temperature_2m,weather_code&timezone=Asia%2FJerusalem';
+  const r = await fetch(url, { headers: { 'User-Agent': WUA, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('open-meteo ' + r.status);
+  const j = await r.json();
+  if (!j.current || j.current.temperature_2m == null) throw new Error('open-meteo bad payload');
+  const code = j.current.weather_code;
+  return { temp: Math.round(j.current.temperature_2m), code, word: wordForCode(code) };
+}
+async function fetchWttr() {
+  const r = await fetch('https://wttr.in/32.33,34.86?format=j1&lang=he', { headers: { 'User-Agent': WUA, Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('wttr ' + r.status);
+  const j = await r.json();
+  const c = (j.current_condition && j.current_condition[0]) || {};
+  if (c.temp_C == null) throw new Error('wttr bad payload');
+  const desc = (c.lang_he && c.lang_he[0] && c.lang_he[0].value) || (c.weatherDesc && c.weatherDesc[0] && c.weatherDesc[0].value) || '';
+  return { temp: Math.round(Number(c.temp_C)), code: null, word: wordFromText(desc) };
+}
 async function apiWeather() {
   if (weatherCache.data && Date.now() - weatherCache.at < 15 * 60 * 1000) return weatherCache.data;
-  const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.33&longitude=34.86&current=temperature_2m,weather_code&timezone=Asia%2FJerusalem');
-  const j = await r.json();
-  weatherCache = { at: Date.now(), data: { temp: Math.round(j.current.temperature_2m), code: j.current.weather_code } };
-  return weatherCache.data;
+  let lastErr;
+  for (const fn of [fetchOpenMeteo, fetchWttr]) {
+    try {
+      const data = await fn();
+      weatherCache = { at: Date.now(), data };
+      return data;
+    } catch (e) {
+      lastErr = e;
+      console.error('weather:', fn.name, e && e.message);
+    }
+  }
+  throw lastErr || new Error('weather failed');
 }
+apiWeather().catch(() => {});
 
 const DEMO_GOALS = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-goals.json'), 'utf8'));
 
@@ -203,7 +250,12 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
     if (u.pathname === '/api/toggle' && req.method === 'POST') return send(res, 200, await apiToggle(await readBody(req)));
-    if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/index.html')), 'text/html; charset=utf-8');
+    if (u.pathname === '/' || u.pathname === '/index.html') {
+      let html = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
+      const w = weatherCache.data && weatherCache.data.temp != null ? weatherCache.data : null;
+      html = html.replace('window.__WEATHER=null', 'window.__WEATHER=' + JSON.stringify(w));
+      return send(res, 200, html, 'text/html; charset=utf-8');
+    }
     if (u.pathname.startsWith('/img/')) {
       const fp = path.join(__dirname, 'public', path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, ''));
       if (!fp.startsWith(path.join(__dirname, 'public') + path.sep) || !fs.existsSync(fp) || !fs.statSync(fp).isFile()) return send(res, 404, { error: 'not found' });

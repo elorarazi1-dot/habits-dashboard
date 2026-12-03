@@ -48,6 +48,7 @@ h2,h3{font-family:var(--serif);margin:0;color:var(--ink)}
 .kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:92px}
 .kpi .k{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink)}
 .kpi .v{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.1;margin-top:2px;white-space:nowrap}
+.kpi .v.word{font-size:24px}
 .kpi .v small{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--muted)}
 .kpi .s{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
 .ring{width:62px;height:62px;flex:none}
@@ -242,10 +243,13 @@ h2,h3{font-family:var(--serif);margin:0;color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script>
+window.__WEATHER=null;
 const HABITS=[['strength','💪','אימון כוח ומדרגות','כוח'],['sauna','🧖','סאונה','סאונה'],['water','💧','2.5 ליטר מים','מים'],['protein','🥩','120 גרם חלבון','חלבון'],['steps','👣','10,000 צעדים','צעדים']];
 const SUPS=[['omega','אומגה 3'],['creatine','קריאטין'],['magnesium','מגנזיום'],['lionsmane','רעמת אריה']];
 const ALL=[...HABITS.map(h=>h[0]),...SUPS.map(s=>s[0])];
 const N=ALL.length, STREAK_MIN=Math.ceil(N*0.8);
+function yamim(n){n=+n||0;return n===1?'יום אחד':n===2?'יומיים':n+' ימים'}
+function yamimOf(n,total){n=+n||0;return n===1?'יום אחד מתוך '+total:n===2?'יומיים מתוך '+total:n+' מתוך '+total+' ימים'}
 const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const WD_LONG=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'];
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
@@ -295,7 +299,7 @@ function renderToday(){
   const done=sc(t), s=w.summary;
   $('kpis').innerHTML=
     `<div class="kpi"><div><div class="k">ביצוע היום</div><div class="v">${done}<small> / ${N}</small></div></div>${ringSvg(done/N)}</div>`+
-    `<div class="kpi"><div><div class="k">רצף</div><div class="v">${streakOf(w)} <small>ימים</small></div><div class="s">ימים עם ${STREAK_MIN} מתוך ${N} לפחות</div></div>${FLAME}</div>`+
+    (()=>{const n=streakOf(w);const word=n===1||n===2;return `<div class="kpi"><div><div class="k">רצף</div><div class="v${word?' word':''}">${word?yamim(n):`${n} <small>ימים</small>`}</div><div class="s">ימים עם ${STREAK_MIN} מתוך ${N} לפחות</div></div>${FLAME}</div>`})() +
     `<div class="kpi"><div><div class="k">אימוני כוח</div><div class="v">${s.strength}<small> / 3</small></div><div class="s">השבוע</div></div></div>`+
     `<div class="kpi"><div><div class="k">מים</div><div class="v">${s.water}<small> / 5</small></div><div class="s">ימים השבוע</div></div></div>`;
   const idx=w.days.indexOf(t);
@@ -324,9 +328,9 @@ function goalProg(g){
   const t=g.title;
   if(/אימוני כוח/.test(t)) return {p:s.strength/3, txt:`${s.strength}/3 השבוע`};
   if(/סאונה/.test(t)) return {p:s.sauna/2, txt:`${s.sauna}/2 השבוע`};
-  if(/חלבון/.test(t)) return {p:s.protein/7, txt:`${s.protein}/7 ימים`};
-  if(/מים/.test(t)) return {p:s.water/5, txt:`${s.water}/5 ימים`};
-  if(/צעדים/.test(t)) return {p:s.steps/7, txt:`${s.steps}/7 ימים`};
+  if(/חלבון/.test(t)) return {p:s.protein/7, txt:yamimOf(s.protein,7)};
+  if(/מים/.test(t)) return {p:s.water/5, txt:yamimOf(s.water,5)};
+  if(/צעדים/.test(t)) return {p:s.steps/7, txt:yamimOf(s.steps,7)};
   return null;
 }
 function goalCards(limit){
@@ -397,11 +401,16 @@ async function renderMonth(){
 $('mPrev').onclick=()=>{mOff--;renderMonth()}; $('mNext').onclick=()=>{mOff++;renderMonth()};
 
 /* ---------- weather ---------- */
+function paintWeather(w){
+  if(!w || w.temp==null) return false;
+  const word=w.word||(WCODE.find(([codes])=>codes.includes(w.code))||[0,'מזג אוויר'])[1];
+  $('wchip').textContent=`נתניה · ${w.temp}° · ${word}`;
+  $('wchip').classList.remove('hide');
+  return true;
+}
 async function loadWeather(){
-  try{ const w=await api('/api/weather'); if(w.temp==null) return;
-    const word=(WCODE.find(([codes])=>codes.includes(w.code))||[0,'מזג אוויר'])[1];
-    $('wchip').textContent=`נתניה · ${w.temp}° · ${word}`; $('wchip').classList.remove('hide');
-  }catch(e){}
+  paintWeather(window.__WEATHER);
+  try{ const w=await api('/api/weather'); paintWeather(w); }catch(e){}
 }
 
 /* ---------- navigation ---------- */
