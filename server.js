@@ -312,11 +312,12 @@ const server = http.createServer(async (req, res) => {
       html = html.replace('window.__WEATHER=null', 'window.__WEATHER=' + JSON.stringify(w));
       return send(res, 200, html, 'text/html; charset=utf-8');
     }
-    if (u.pathname.startsWith('/img/')) {
-      const fp = path.join(__dirname, 'public', path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, ''));
-      if (!fp.startsWith(path.join(__dirname, 'public') + path.sep) || !fs.existsSync(fp) || !fs.statSync(fp).isFile()) return send(res, 404, { error: 'not found' });
+    const pub = path.join(__dirname, 'public');
+    const rel = path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, '').replace(/^[/\\]+/, '');
+    const fp = path.join(pub, rel);
+    if (rel && fp.startsWith(pub + path.sep) && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
       const ext = path.extname(fp).toLowerCase();
-      const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+      const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
       return send(res, 200, fs.readFileSync(fp), types[ext] || 'application/octet-stream', { 'Cache-Control': 'public, max-age=86400' });
     }
     send(res, 404, { error: 'not found' });
