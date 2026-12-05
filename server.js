@@ -8,7 +8,6 @@ const demoSnapshot = require('./demo-data');
 
 const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.NOTION_TOKEN || '';
-const ACCESS_KEY = process.env.ACCESS_KEY || '';
 const DAYS_DS = process.env.DAYS_DS || '42a0a0f3-96d9-8177-aa44-000bcfb3f529';
 const GOALS_DS = process.env.GOALS_DS || '42a0a0f3-96d9-81bd-a264-000b03a3c8f6';
 const TASKS_DS = process.env.TASKS_DS || '42b0a0f3-96d9-819e-a001-000b7fb745d2';
@@ -283,7 +282,6 @@ apiWeather().catch(() => {});
 const DEMO_GOALS = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-goals.json'), 'utf8'));
 
 // ---------- HTTP ----------
-function parseCookies(h) { return Object.fromEntries((h || '').split(';').map(s => s.trim().split('=')).filter(a => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))])); }
 function send(res, code, obj, type = 'application/json; charset=utf-8', extra = {}) {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', ...extra });
   res.end(typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj));
@@ -295,15 +293,6 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') return send(res, 200, 'ok', 'text/plain');
-    // optional access key: open https://host/?key=SECRET once, a cookie remembers it
-    if (ACCESS_KEY) {
-      const cookies = parseCookies(req.headers.cookie);
-      if (u.searchParams.get('key') === ACCESS_KEY) {
-        res.writeHead(302, { Location: '/', 'Set-Cookie': `k=${encodeURIComponent(ACCESS_KEY)}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
-        return res.end();
-      }
-      if (cookies.k !== ACCESS_KEY) return send(res, 401, '<meta charset=utf-8><body dir=rtl style="font-family:sans-serif;padding:40px">נדרש קישור גישה</body>', 'text/html; charset=utf-8');
-    }
     if (u.pathname === '/api/week') return send(res, 200, await apiWeek(parseInt(u.searchParams.get('offset') || '0', 10) || 0));
     if (u.pathname === '/api/month') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
     if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
