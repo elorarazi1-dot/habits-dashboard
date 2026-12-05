@@ -164,8 +164,13 @@ async function apiGoals() {
 async function apiToggle(body) {
   const { id, key, value, date } = body;
   if (!PROPS[key] || typeof value !== 'boolean') { const e = new Error('bad request'); e.status = 400; throw e; }
-  if (DEMO) { (demoState[date] = demoState[date] || {})[key] = value; return { ok: true, demo: true }; }
+  const today = todayISO();
+  if (date && date !== today) { const e = new Error('אפשר לעדכן רק את ההרגלים של היום'); e.status = 403; throw e; }
+  if (DEMO) { (demoState[today] = demoState[today] || {})[key] = value; return { ok: true, demo: true }; }
   if (!/^[0-9a-f-]{32,36}$/i.test(id || '')) { const e = new Error('bad id'); e.status = 400; throw e; }
+  const page = await notion('GET', `/v1/pages/${id}`);
+  const start = page.properties[DATE_PROP] && page.properties[DATE_PROP].date && page.properties[DATE_PROP].date.start;
+  if (!start || start.slice(0, 10) !== today) { const e = new Error('אפשר לעדכן רק את ההרגלים של היום'); e.status = 403; throw e; }
   await notion('PATCH', `/v1/pages/${id}`, { properties: { [PROPS[key]]: { checkbox: value } } });
   return { ok: true };
 }

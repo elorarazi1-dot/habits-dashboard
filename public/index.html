@@ -76,6 +76,8 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 .wg td.nm{text-align:start;font-weight:600;white-space:nowrap;padding-inline-end:8px}
 .dot{width:20px;height:20px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#EDE6D6;color:#fff;font-size:11px;font-weight:700;padding:0}
 .dot.on{background:var(--teal)}
+.dot.lock,.row.lock,.chip.lock,.dayrow.lock{opacity:.42;cursor:default;pointer-events:none}
+.dot.lock.on{opacity:.7}
 .wg td.today .dot:not(.on){box-shadow:0 0 0 1.6px var(--teal) inset}
 .wg .sup td{padding-top:6px;font-weight:700;color:var(--teal);font-size:12px}
 .tl{display:flex;flex-direction:column;position:relative;padding-inline-start:4px}
@@ -294,16 +296,10 @@ const DUMBBELL='<svg class="dumbbell" viewBox="0 0 24 24" aria-hidden="true"><re
 const CLOUD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 19a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 19 12.5a3.5 3.5 0 0 1-1 6.5H7.5z"/></svg>';
 let todayData=null;
 
-/* Hebrew date, e.g. יום חמישי, כ״ג בכסלו */
-function gematria(n){
-  const ones=['','א','ב','ג','ד','ה','ו','ז','ח','ט'], tens=['','י','כ','ל'];
-  let s; if(n===15) s='טו'; else if(n===16) s='טז'; else s=(tens[Math.floor(n/10)]||'')+(ones[n%10]||'');
-  return s.length===1? s+'׳' : s.slice(0,-1)+'״'+s.slice(-1);
-}
 function heDate(iso){
-  const dt=new Date(iso+'T12:00:00Z');
-  const parts=Object.fromEntries(new Intl.DateTimeFormat('he-u-ca-hebrew',{timeZone:'UTC',day:'numeric',month:'long'}).formatToParts(dt).map(x=>[x.type,x.value]));
-  return `${WD_LONG[dt.getUTCDay()]}, ${gematria(+parts.day)} ב${parts.month}`;
+  const [y,m,d]=iso.split('-').map(Number);
+  const wd=new Date(iso+'T12:00:00Z').getUTCDay();
+  return `${WD_LONG[wd]}, ${d} ב${MONTHS[m-1]} ${y}`;
 }
 
 function renderToday(){
@@ -322,7 +318,11 @@ function renderToday(){
     HABITS.map(([k,e,l])=>`<button class="row ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}"><span class="lbl"><bdi>${e} ${l}</bdi></span><span class="end">${k==='strength'?`<span class="cnt">${s.strength}/3 השבוע</span>`:k==='sauna'?`<span class="cnt">${s.sauna}/2 השבוע</span>`:''}<span class="box">${t.checks[k]?'✓':''}</span></span></button>`).join('')+
     `<div class="sub">תוספים</div><div class="chips">`+SUPS.map(([k,l])=>`<button class="chip ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${l}</button>`).join('')+`</div>`;
   const head=w.days.map(d=>`<th class="${d.isToday?'today':''}">${d.isToday?'היום':({ראשון:'א׳',שני:'ב׳',שלישי:'ג׳',רביעי:'ד׳',חמישי:'ה׳',שישי:'ו׳',שבת:'ש׳'})[d.name]}</th>`).join('');
-  const rows=HABITS.map(([k,e,l])=>`<tr><td class="nm"><bdi>${e} ${l}</bdi></td>`+w.days.map((d,i)=>`<td class="${d.isToday?'today':''}"><button class="dot ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}" aria-label="${l}, ${d.name}">${d.checks[k]?'✓':''}</button></td>`).join('')+`</tr>`).join('');
+  const rows=HABITS.map(([k,e,l])=>`<tr><td class="nm"><bdi>${e} ${l}</bdi></td>`+w.days.map((d,i)=>{
+    const on=d.checks[k]?'on':''; const mark=d.checks[k]?'✓':'';
+    if(d.isToday) return `<td class="today"><button class="dot ${on}" data-i="${i}" data-k="${k}" aria-label="${l}, ${d.name}">${mark}</button></td>`;
+    return `<td><span class="dot lock ${on}" aria-hidden="true">${mark}</span></td>`;
+  }).join('')+`</tr>`).join('');
   $('wgrid').innerHTML=`<table class="wg"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   renderSched(); renderTasks(); renderGoalStrip();
 }
@@ -387,7 +387,7 @@ function goalCards(){
 }
 function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards() }
 function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards() }
-async function loadGoals(){ try{ if(!goalsData) goalsData=await api('/api/goals'); renderGoalStrip(); renderGoalsFull(); }catch(e){ showErr('לא הצלחנו לטעון את המטרות: '+e.message) } }
+async function loadGoals(){ try{ if(!goalsData) goalsData=await api('/api/goals'); renderGoalStrip(); renderGoalsFull(); if(view==='goals') showErr(''); }catch(e){ if(view==='goals') showErr('לא הצלחנו לטעון את המטרות: '+e.message); } }
 
 /* ---------- week ---------- */
 async function renderWeek(){
@@ -403,8 +403,12 @@ async function renderWeek(){
         <div class="photo"><img src="${stock(d.date)}" alt="" loading="lazy">${d.isToday?'<span class="tag">היום</span>':''}</div>
         <div class="dh"><div class="num">${dnum(d.date)}</div><div class="nm">${d.name}</div></div>
         <div class="pb"><i style="width:${pct}%"></i></div>
-        ${HABITS.map(([k,e,l])=>`<button class="dayrow ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}"><span class="lbl">${l}</span><span class="box">${d.checks[k]?'✓':''}</span></button>`).join('')}
-        <div class="supg">${SUPS.map(([k,l])=>`<button class="chip ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}">${l}</button>`).join('')}</div>
+        ${HABITS.map(([k,e,l])=>d.isToday
+          ? `<button class="dayrow ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}"><span class="lbl">${l}</span><span class="box">${d.checks[k]?'✓':''}</span></button>`
+          : `<div class="dayrow lock ${d.checks[k]?'on':''}"><span class="lbl">${l}</span><span class="box">${d.checks[k]?'✓':''}</span></div>`).join('')}
+        <div class="supg">${SUPS.map(([k,l])=>d.isToday
+          ? `<button class="chip ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}">${l}</button>`
+          : `<span class="chip lock ${d.checks[k]?'on':''}">${l}</span>`).join('')}</div>
       </article>`}).join('');
   }catch(e){ showErr('לא הצלחנו לטעון את השבוע: '+e.message) }
 }
@@ -412,6 +416,7 @@ async function renderWeek(){
 /* ---------- toggle (shared by all views) ---------- */
 async function toggle(off,i,k){
   const w=cache[off]; if(!w) return; const d=w.days[i];
+  if(!d.isToday || d.date!==w.today){toast('אפשר לעדכן רק את ההרגלים של היום');return}
   if(!d.id){toast('אין שורה ליום הזה ב־Notion');return}
   const nv=!d.checks[k]; d.checks[k]=nv; w.summary=sumOf(w.days); rerender();
   try{ await api('/api/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,key:k,value:nv,date:d.date})}) }
