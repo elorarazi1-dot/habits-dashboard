@@ -1,0 +1,74 @@
+/* Family view (shared by the site tab and /family). Read-only: no buttons, inputs or handlers. */
+.fam-root{--date:#C98B5B;--date-ink:#A8683A}
+.hero.fam-hero{height:92px;border-radius:22px;background:#3b4a2f url(/img/hero-family.jpg) center 62%/cover}
+.fam-hero .greet{top:16px;right:36px}
+.fam-hero .greet h1{font-size:34px}
+.fam-hero .greet p{margin-top:4px;font-size:15px}
+.fam-hero .wchip{direction:rtl;top:28px;left:24px;font-size:14px;padding:6px 14px}
+.fam-card{min-height:0}
+.fam-card h3{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;font-size:14.5px;font-weight:700;background:var(--head)}
+.fam-card h3 .rng{font-weight:600;color:var(--muted);font-size:13px;direction:ltr}
+.fam-card h3 .badge{font-size:11.5px;padding:3px 8px}
+.fam-note{font-size:11.5px;color:var(--muted);font-weight:600;text-align:center;padding:2px 10px}
+/* layout: calendar gets the room, goals stay a narrow compact column */
+.fam-main{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:12px;margin-top:10px;flex:1;min-height:0;align-items:stretch}
+.fam-cal-wrap{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.fam-cal{flex:1;min-height:0}
+.fam-cal .body{padding:8px 8px 6px;flex:1;min-height:0;display:flex}
+.fam-cal-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr));gap:5px;width:100%;height:100%}
+.fam-wd{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);padding:0 0 1px}
+
+.fam-cell{position:relative;border-radius:11px;background:#fff;border:2px solid transparent;padding:4px 4px 3px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px var(--line);min-width:0;overflow:hidden}
+.fam-cell.today{border-color:var(--teal);box-shadow:none;background:var(--teal-faint)}
+.fam-cell.past{background:#FAF6EE}
+.fam-cell.past .fam-chip{opacity:.78}
+.fam-cell.shab{background:#F6F1E7}
+.fam-cell.out{background:transparent;box-shadow:inset 0 0 0 1px #EDE6D6;opacity:.42}
+.fam-cell.out.today{opacity:1}
+.fam-dh{display:flex;align-items:center;justify-content:center;gap:5px;min-height:18px;flex:none}
+.fam-dh .num{font-size:15px;font-weight:800;line-height:1;direction:ltr}
+.fam-cell.today .fam-dh .num{color:var(--teal)}
+.fam-cell .tag{background:var(--teal);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+
+.fam-chip{display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--card);border-radius:7px;padding:2px 6px 3px;border-inline-start:2.5px solid var(--teal);min-width:0;box-shadow:0 1px 2px rgba(47,74,58,.05)}
+.fam-chip.date{border-inline-start-color:var(--date)}
+.fam-chip .tm:empty{display:none}
+.fam-chip .tm{font-weight:700;font-size:9.5px;color:var(--teal);direction:ltr;align-self:flex-start;line-height:1.15}
+.fam-chip.date .tm{color:var(--date-ink)}
+.fam-chip .ttl{font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fam-more{font-size:11px;font-weight:800;color:var(--teal);padding:0 5px 1px;line-height:1.2;flex:none;margin-top:auto}
+
+/* compact goals column */
+.fam-goals-card{min-height:0}
+.fam-glist{padding:7px 8px 8px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.fam-sub{font-size:11px;font-weight:700;color:var(--teal);margin:3px 2px 0}
+.fam-sub:first-child{margin-top:0}
+.fam-g{background:#F3F2EA;border-radius:11px;padding:6px 9px 6px}
+.fam-g .t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;font-weight:700;line-height:1.25}
+.fam-g .pc{font-size:15px;font-weight:800;color:var(--teal);flex:none;line-height:1;direction:ltr}
+.fam-g .pc small{font-size:10px;font-weight:700}
+.fam-g .meta{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:3px}
+.fam-g .meta b{color:var(--ink);font-weight:700}
+.fam-g .bar{height:5px;margin-top:4px;background:#E8E1D2;border-radius:4px;overflow:hidden}
+.fam-g .bar i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.fam-g.done .pc::before{content:"✓ ";font-size:11px}
+.fam-g .nt{font-size:10px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.3}
+
+.fam-legend{display:flex;gap:14px;justify-content:center;align-items:center;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 10px 8px;flex:none;flex-wrap:wrap}
+.fam-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--teal);margin-inline-end:5px;vertical-align:-1px}
+.fam-legend i.d{background:var(--date)}
+
+/* Noy / home tablet: no site navigation, slightly roomier hero, same compact goals */
+body.noy .page{padding:16px 22px 14px}
+body.noy .hero.fam-hero{height:108px}
+body.noy .greet{top:20px;right:36px}
+body.noy .greet h1{font-size:40px}
+body.noy .greet p{font-size:16px}
+body.noy .wchip{top:34px;font-size:15px}
+body.noy .fam-main{margin-top:12px;grid-template-columns:minmax(0,1fr) 280px}
+body.noy .card h3{font-size:15px;padding:8px 14px}
+body.noy .fam-wd{font-size:12px}
+body.noy .fam-dh .num{font-size:16px}
+body.noy .fam-chip .tm{font-size:10px}
+body.noy .fam-chip .ttl{font-size:11px}
+body.noy .fam-g .t{font-size:12.5px}

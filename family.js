@@ -1,0 +1,121 @@
+'use strict';
+// Family tab / /family page: read-only data + automatic goal progress (see progress-spec.md).
+// Pure logic lives here so it can be tested without Notion.
+
+const YEAR_START = '2026-08-27';   // goals are annual, window = 12 months ending on the target date
+const YEAR_END = '2027-08-26';     // תאריך יעד 26.8.27
+const MONTHS_HE = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+// Which goal an event counts toward. First match wins; an event counts for one goal only.
+// (Interim keyword matching on the title: the spec's «סוג» / «מטרה» properties were not approved.)
+const EVENT_RULES = [
+  { id: 'planning', re: /תכנון|נעילת תאריכים/ },
+  { id: 'couple-trip', re: /חופשה זוגית/ },
+  { id: 'season-weekend', re: /סוף שבוע|סופ["״'׳]?ש|צימר/ },
+  { id: 'family-trips', re: /חופשה משפחתית|קמפינג|בקתה|וילה/ },
+  { id: 'home-dates', re: /דייט בבית|ערב זוגי בבית/ },
+  { id: 'out-dates', re: /דייט בחוץ|קפה עם נוי|מסעדה/ },
+];
+// goal title -> rule id
+const GOAL_RULES = [
+  { id: 'home-dates', re: /דייט\S*\s+בבית/ },
+  { id: 'out-dates', re: /דייט\S*\s+בחוץ/ },
+  { id: 'couple-trip', re: /חופשה זוגית/ },
+  { id: 'family-trips', re: /חופש\S*\s+משפחתי/ },
+  { id: 'season-weekend', re: /סוף שבוע|סופ["״'׳]?ש/ },
+  { id: 'planning', re: /תכנון/ },
+];
+const META = {
+  'home-dates': { monthly: true, freq: 'חודשי', kind: 'date-home' },
+  'out-dates': { monthly: true, freq: 'חודשי', kind: 'date-out' },
+  'couple-trip': { freq: 'חד-פעמי', kind: 'date', minNights: 2 },
+  'family-trips': { freq: 'חד-פעמי', kind: '' },
+  'season-weekend': { freq: 'רבעוני', kind: '', minNights: 1 },
+  'planning': { freq: 'רבעוני', kind: '' },
+};
+// Used when Notion goals are unavailable (demo mode / not shared)
+const DEFAULT_FAMILY_GOALS = [
+  { title: '2 דייטים בבית בכל חודש', sub: 'זוגיות', targetNum: 2, target: '2 בחודש' },
+  { title: '2 דייטים בחוץ בכל חודש', sub: 'זוגיות', targetNum: 2, target: '2 בחודש' },
+  { title: 'חופשה זוגית אחת בשנה של לפחות 2 לילות', sub: 'זוגיות', targetNum: 1, target: '1 בשנה, לפחות 2 לילות' },
+  { title: '2 חופשות משפחתיות גדולות בשנה', sub: 'חוויות', targetNum: 2, target: 'קמפינג בטבע + בקתה או וילה עם בריכה' },
+  { title: 'סוף שבוע משפחתי מחוץ לבית פעם בעונה', sub: 'חוויות', targetNum: 4, target: '4 בשנה' },
+  { title: 'תכנון ונעילת תאריכים פעם ברבעון', sub: 'חוויות', targetNum: 4, target: 'פעם ברבעון' },
+];
+
+function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function dayDiff(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000); }
+function dow(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }
+const dm = iso => Number(iso.slice(8, 10)) + '.' + Number(iso.slice(5, 7));
+
+function classify(title) {
+  const r = EVENT_RULES.find(x => x.re.test(title || ''));
+  return r ? r.id : null;
+}
+function goalRule(title) {
+  const r = GOAL_RULES.find(x => x.re.test(title || ''));
+  return r ? r.id : null;
+}
+// does this event count toward its goal (ignoring dates)?
+function qualifies(ruleId, ev) {
+  const m = META[ruleId];
+  if (!m || !m.minNights) return true;
+  return dayDiff(ev.date, ev.endDate || ev.date) >= m.minNights;
+}
+
+// events: [{date, endDate, time, title}] already filtered to תחום = משפחה
+function buildFamily({ events, goals, today, ym, eventsShared = true }) {
+  const [y, m] = (ym || today.slice(0, 7)).split('-').map(Number);
+  const first = `${y}-${String(m).padStart(2, '0')}-01`;
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = `${y}-${String(m).padStart(2, '0')}-${String(dim).padStart(2, '0')}`;
+  const gridStart = addDays(first, -dow(first));
+  const weeks = Math.ceil((dow(first) + dim) / 7);
+  const gridEnd = addDays(gridStart, weeks * 7 - 1);
+
+  const evs = events.map(e => ({ ...e, rule: classify(e.title) })).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+
+  // calendar cells (multi-day events appear on every day of the range)
+  const byDate = {};
+  for (const e of evs) {
+    const end = e.endDate && e.endDate > e.date ? e.endDate : e.date;
+    const from = e.date > gridStart ? e.date : gridStart;
+    const to = end < gridEnd ? end : gridEnd;
+    const kind = e.rule && META[e.rule] ? META[e.rule].kind : '';
+    for (let d = from, n = 0; d <= to && n < 62; d = addDays(d, 1), n++) {
+      (byDate[d] = byDate[d] || []).push({ time: d === e.date ? (e.time || '') : '', title: e.title, kind });
+    }
+  }
+  const days = [];
+  for (let d = gridStart; d <= gridEnd; d = addDays(d, 1)) days.push({ date: d, events: byDate[d] || [] });
+
+  // goal progress
+  const todayMonth = today.slice(0, 7);
+  const counted = id => evs.filter(e => e.rule === id && qualifies(id, e) && e.date >= YEAR_START && e.date <= YEAR_END);
+  const out = goals.map(g => {
+    const id = goalRule(g.title);
+    const meta = id ? META[id] : null;
+    const tn = g.targetNum != null ? g.targetNum : null;
+    const base = { id: id || 'goal-' + (g.order || g.title), title: g.title, sub: g.sub || 'כללי', target: g.target || '', targetDate: YEAR_END };
+    if (!meta) return { ...base, auto: false, freq: '', annualTarget: tn || 1, yearCurrent: 0 };
+    const annualTarget = meta.monthly ? (tn || 2) * 12 : (tn || 1);
+    const list = counted(id);
+    const done = list.filter(e => e.date <= today);
+    const r = { ...base, auto: true, freq: meta.freq, annualTarget, yearCurrent: done.length };
+    if (meta.monthly) {
+      r.monthTarget = tn || 2;
+      r.monthCurrent = done.filter(e => e.date.slice(0, 7) === todayMonth).length;
+      r.monthPlanned = list.filter(e => e.date > today && e.date.slice(0, 7) === todayMonth).length;
+    }
+    if (id === 'family-trips' && g.target) r.note = g.target;
+    return r;
+  });
+
+  return {
+    today, yearStart: YEAR_START, yearEnd: YEAR_END, eventsShared,
+    month: { year: y, month: m, label: `${MONTHS_HE[m - 1]} ${y}`, range: `${dm(first)} — ${dm(last)}` },
+    weeks, days, goals: out,
+  };
+}
+
+module.exports = { buildFamily, classify, goalRule, qualifies, DEFAULT_FAMILY_GOALS, YEAR_START, YEAR_END };

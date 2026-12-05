@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/family.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -185,6 +186,9 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
   .wg{font-size:12px}.dot{width:21px;height:21px}
   .brand{font-size:18px}
 }
+#v-family.on{display:flex;flex-direction:column}
+#v-family .fam-main{height:calc(100vh - 212px);min-height:560px;flex:none}
+@media(max-width:900px){#v-family .fam-main{grid-template-columns:minmax(0,1fr);height:auto}#v-family .fam-cal-grid{min-height:620px}}
 </style>
 </head>
 <body>
@@ -196,6 +200,7 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
       <button class="tab nav-btn" data-v="week">שבוע</button>
       <button class="tab nav-btn" data-v="month">חודש</button>
       <button class="tab nav-btn" data-v="goals">מטרות</button>
+      <button class="tab nav-btn" data-v="family">המשפחה</button>
     </nav>
     <span class="badge hide" id="demoBadge">מצב הדגמה</span>
   </header>
@@ -248,9 +253,13 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
     <div class="top"><h2>המטרות שלי</h2></div>
     <div class="goals page-goals" id="goalsFull"></div>
   </section>
+
+  <!-- FAMILY (read-only) -->
+  <section class="view" id="v-family"></section>
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/family-render.js"></script>
 <script>
 window.__WEATHER=null;
 const HABITS=[['strength','💪','אימון כוח ומדרגות','כוח'],['sauna','🧖','סאונה','סאונה'],['water','💧','2.5 ליטר מים','מים'],['protein','🥩','120 גרם חלבון','חלבון'],['steps','👣','10,000 צעדים','צעדים']];
@@ -463,17 +472,21 @@ async function loadWeather(){
   try{ const w=await api('/api/weather'); paintWeather(w); }catch(e){}
 }
 
+/* ---------- family tab (read-only; shared renderer with /family) ---------- */
+let fam=null;
+function famLoad(){ if(!fam) fam=FamilyView.mount($('v-family'),{variant:'tab',refreshMs:300000}); else fam.load(); }
+
 /* ---------- navigation ---------- */
 function show(v){
   view=v;
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals()}
+  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals()} if(v==='family')famLoad();
   window.scrollTo(0,0);
 }
 $('side').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)show(b.dataset.v)});
 async function init(){ try{ await getWeek(0,true); showErr(''); renderToday(); }catch(e){ showErr('לא הצלחנו לטעון את הנתונים: '+e.message) } }
-{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth()}}
+{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='family')famLoad()}}
 init(); loadGoals().then(renderToday); loadToday(); loadWeather();
 setInterval(()=>{ if(!document.hidden&&(view==='today'||view==='week')){ getWeek(0,true).then(()=>{ if(view==='today')renderToday(); else renderWeek() }).catch(()=>{}) } },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today'){ init(); loadToday() } });

@@ -5,6 +5,7 @@ const path = require('path');
 const dns = require('dns');
 try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 const demoSnapshot = require('./demo-data');
+const family = require('./family');
 
 const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.NOTION_TOKEN || '';
@@ -230,6 +231,41 @@ async function apiTaskToggle(body) {
   return { ok: true };
 }
 
+// ---------- family tab (read-only; לו״ז entries with תחום = משפחה only) ----------
+async function apiFamily(ym) {
+  const today = todayISO();
+  if (ym && !/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) ym = undefined;
+  let events, eventsShared = true;
+  if (DEMO) {
+    events = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-family.json'), 'utf8'))
+      .map(e => ({ date: e.date, endDate: e.endDate || null, time: e.time || '', title: e.title }));
+  } else {
+    const pages = await queryAll(EVENTS_DS, { filter: { property: 'תחום', select: { equals: 'משפחה' } } })
+      .catch(e => { if (/object_not_found|Could not find/i.test(e.message)) { eventsShared = false; return []; } throw e; });
+    events = pages.filter(pg => {
+      const a = pg.properties['תחום'];
+      return a && a.select && a.select.name === 'משפחה'; // defensive: family only, never agent items
+    }).map(pg => {
+      const d = pg.properties['מועד'].date;
+      if (!d || !d.start) return null;
+      return {
+        date: d.start.slice(0, 10),
+        endDate: d.end ? d.end.slice(0, 10) : null,
+        time: hhmm(d.start),
+        title: (pg.properties['אירוע'].title || []).map(t => t.plain_text).join('').trim(),
+      };
+    }).filter(e => e && e.title);
+  }
+  let goals = family.DEFAULT_FAMILY_GOALS;
+  if (!DEMO) {
+    try {
+      const g = await apiGoals();
+      if (g.source === 'notion') goals = g.goals.filter(x => x.area === 'משפחה');
+    } catch (e) { console.error('family goals:', e && e.message); }
+  }
+  return family.buildFamily({ events, goals, today, ym, eventsShared });
+}
+
 let weatherCache = { at: 0, data: null };
 const WUA = 'habits-dashboard/1.0 (+https://elor-habits-dashboard.onrender.com)';
 const WCODE_HE = [[0,'שמיים בהירים'],[1,'בהיר ברובו'],[2,'מעונן חלקית'],[3,'מעונן'],[45,'ערפל'],[48,'ערפל'],[51,'טפטוף'],[53,'טפטוף'],[55,'טפטוף'],[56,'טפטוף'],[57,'טפטוף'],[61,'גשם'],[63,'גשם'],[65,'גשם'],[66,'גשם קפוא'],[67,'גשם קפוא'],[71,'שלג'],[73,'שלג'],[75,'שלג'],[77,'שלג'],[80,'ממטרים'],[81,'ממטרים'],[82,'ממטרים'],[85,'שלג'],[86,'שלג'],[95,'סופת רעמים'],[96,'סופת רעמים'],[99,'סופת רעמים']];
@@ -302,6 +338,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/month') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
     if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
+    if (u.pathname === '/api/family') return send(res, 200, await apiFamily(u.searchParams.get('ym')));
+    if (u.pathname === '/family' || u.pathname === '/family/') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/family.html'), 'utf8'), 'text/html; charset=utf-8');
     if (u.pathname === '/api/today') return send(res, 200, await apiToday());
     if (u.pathname === '/api/task' && req.method === 'POST') return send(res, 200, await apiTaskAdd(await readBody(req)));
     if (u.pathname === '/api/task/toggle' && req.method === 'POST') return send(res, 200, await apiTaskToggle(await readBody(req)));
@@ -317,8 +355,8 @@ const server = http.createServer(async (req, res) => {
     const fp = path.join(pub, rel);
     if (rel && fp.startsWith(pub + path.sep) && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
       const ext = path.extname(fp).toLowerCase();
-      const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
-      return send(res, 200, fs.readFileSync(fp), types[ext] || 'application/octet-stream', { 'Cache-Control': 'public, max-age=86400' });
+      const types = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
+      return send(res, 200, fs.readFileSync(fp), types[ext] || 'application/octet-stream', { 'Cache-Control': /\.(css|js|html)$/.test(fp) ? 'no-cache' : 'public, max-age=86400' });
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {

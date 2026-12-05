@@ -1,0 +1,33 @@
+/* Family tab — reuses the site's variables/components 1:1 (copied from public/index.html). New rules only under .fam-* */
+:root{
+  --bg:#F6F1E7; --card:#FFFBF4; --head:#EDE6D6; --ink:#2F4A3A; --muted:#6B7A6E;
+  --sage:#A9B8A0; --teal:#1F6F6B; --teal-soft:#D6E6E3; --teal-faint:#E6F1EE; --line:#E4DCCB;
+  --shadow:0 1px 2px rgba(47,74,58,.05),0 8px 22px rgba(47,74,58,.07);
+  --r:18px; --serif:'Heebo',system-ui,sans-serif; --sans:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --date:#C98B5B; --date-ink:#A8683A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3;height:100%}
+body{min-height:100vh}
+.page{max-width:1640px;margin:0 auto;padding:12px 20px 12px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:22px;min-height:40px;margin-bottom:8px;flex-wrap:wrap;flex:none}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.2px}.brand span{color:var(--teal)}
+.tabs{display:flex;gap:6px}
+.tab{display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.tab.on{background:var(--teal);color:#fff}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
+.card h3{background:var(--head);padding:7px 14px;font-size:14.5px;font-weight:700;flex:none;display:flex;align-items:center;justify-content:space-between}
+.card h3 .rng{font-weight:600;color:var(--muted);font-size:13px;direction:ltr}
+.badge{background:var(--teal-soft);color:var(--teal);border-radius:9px;font-size:11.5px;font-weight:700;padding:3px 8px}
+
+/* hero (same recipe as the site hero, slimmer for the month grid) */
+.hero{position:relative;height:92px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#3b4a2f url(/img/hero-family.jpg) center 62%/cover;flex:none}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,36,32,.10) 0%,rgba(16,36,32,.12) 42%,rgba(20,40,36,.58) 100%)}
+.greet{position:absolute;top:16px;right:36px;color:#F6F1E7;z-index:1}
+.greet h1{font-size:34px;font-weight:800;letter-spacing:-.4px;line-height:1.1;text-shadow:0 2px 18px rgba(0,0,0,.25);color:#F6F1E7}
+.greet p{margin-top:4px;font-size:15px;font-weight:500;opacity:.95}
+.wchip{position:absolute;top:28px;left:24px;z-index:1;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(12px);color:#F6F1E7;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+
+/* standalone /family page: the page fills the tablet screen */
+html,body{height:100%}
