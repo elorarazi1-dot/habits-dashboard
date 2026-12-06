@@ -31,6 +31,7 @@ const PROPS = {
 // items that count toward the daily completion % and the streak (all 9 existing items)
 const DAILY = ['strength', 'sauna', 'water', 'protein', 'steps', 'omega', 'creatine', 'magnesium', 'lionsmane'];
 const STREAK_MIN = 0.8;
+const STRENGTH_WEEK_CAP = 3; // Sunday–Saturday; unchecking today is always allowed
 const DATE_PROP = 'תאריך';
 const DOW_PROP = 'יום בשבוע';
 const IMG_PROP = 'תמונת היום';
@@ -167,6 +168,16 @@ async function apiToggle(body) {
   if (!PROPS[key] || typeof value !== 'boolean') { const e = new Error('bad request'); e.status = 400; throw e; }
   const today = todayISO();
   if (date && date !== today) { const e = new Error('אפשר לעדכן רק את ההרגלים של היום'); e.status = 403; throw e; }
+  if (key === 'strength' && value === true) {
+    const start = weekStart(today);
+    const weekDays = await getDays(start, addDays(start, 6));
+    const todayOn = weekDays.some(d => d.date === today && d.checks.strength);
+    const others = weekDays.filter(d => d.date !== today && d.checks.strength).length;
+    if (!todayOn && others >= STRENGTH_WEEK_CAP) {
+      const e = new Error('אפשר עד 3 אימוני כוח בשבוע');
+      e.status = 403; e.code = 'strength_capped'; throw e;
+    }
+  }
   if (DEMO) { (demoState[today] = demoState[today] || {})[key] = value; return { ok: true, demo: true }; }
   if (!/^[0-9a-f-]{32,36}$/i.test(id || '')) { const e = new Error('bad id'); e.status = 400; throw e; }
   const page = await notion('GET', `/v1/pages/${id}`);
@@ -187,8 +198,7 @@ const demoEvents = [
   { id: 'demo-e1', title: 'תכנון הבוקר', time: '07:30' },
   { id: 'demo-e2', title: 'פגישת עבודה', time: '09:00' },
   { id: 'demo-e3', title: 'ארוחת צהריים', time: '13:00' },
-  { id: 'demo-e4', title: 'אימון כוח', time: '18:00' },
-  { id: 'demo-e5', title: 'הכנה לשינה', time: '21:30' },
+  { id: 'demo-e4', title: 'הכנה לשינה', time: '21:30' },
 ];
 function hhmm(startStr) {
   if (!startStr || startStr.length <= 10) return '';
@@ -365,7 +375,7 @@ const server = http.createServer(async (req, res) => {
     if (notFound) {
       msg = 'החיבור לנושן פעיל, אבל הדפים עדיין לא שותפו עם החיבור Dashboard. צריך לשתף את «הלוח שלי» (כולל מסד «ימים») ואת מסד «מטרות».';
     }
-    send(res, e.status && e.status < 600 ? e.status : 500, { error: msg, code: notFound ? 'not_shared' : undefined });
+    send(res, e.status && e.status < 600 ? e.status : 500, { error: msg, code: e.code || (notFound ? 'not_shared' : undefined) });
   }
 });
 server.listen(PORT, () => console.log(`habits dashboard on :${PORT} (${DEMO ? 'DEMO mode' : 'live Notion'})`));

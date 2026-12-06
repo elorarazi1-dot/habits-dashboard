@@ -86,6 +86,10 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 .dot.on{background:var(--teal)}
 .dot.lock,.row.lock,.chip.lock,.dayrow.lock{opacity:.42;cursor:default;pointer-events:none}
 .dot.lock.on{opacity:.7}
+.row.cap,.dayrow.cap,.dot.cap{opacity:.55;cursor:default;pointer-events:none;color:var(--muted)}
+.row.cap .cnt,.dayrow.cap .cnt{background:#E8E1D2;color:var(--muted)}
+.dot.cap{width:auto;min-width:22px;height:auto;padding:2px 4px;border-radius:7px;font-size:8.5px;line-height:1.15;font-weight:800;background:#E8E1D2;color:#6B7A6E;white-space:nowrap}
+.dayrow.cap{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .wg td.today .dot:not(.on){box-shadow:0 0 0 1.6px var(--teal) inset}
 .wg .sup td{padding-top:6px;font-weight:700;color:var(--teal);font-size:12px}
 .tl{display:flex;flex-direction:column;position:relative;padding-inline-start:4px}
@@ -283,6 +287,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');set
 function showErr(m){$('err').innerHTML=m?`<div class="err">${m}</div>`:''}
 async function api(u,o){const r=await fetch(u,o);const j=await r.json();if(!r.ok)throw new Error(j.error||'שגיאה');return j}
 const sumOf=days=>Object.fromEntries(ALL.map(k=>[k,days.filter(d=>d.checks[k]).length]));
+const STRENGTH_WEEK_CAP=3;
+const isStrCap=(w,d)=>!d.checks.strength && (w.summary.strength>=STRENGTH_WEEK_CAP);
 
 async function getWeek(off,force){
   if(cache[off]&&!force) return cache[off];
@@ -331,10 +337,16 @@ function renderToday(){
     `<article class="metric"><div><div class="k">אימוני כוח</div><div class="v" dir="ltr">${s.strength}<small> / 3</small></div></div>${DUMBBELL}</article>`;
   const idx=w.days.indexOf(t);
   $('habitsBody').innerHTML=
-    HABITS.map(([k,e,l])=>`<button class="row ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}"><span class="lbl"><bdi>${e} ${l}</bdi></span><span class="end">${k==='strength'?`<span class="cnt">${s.strength}/3 השבוע</span>`:k==='sauna'?`<span class="cnt">${s.sauna}/2 השבוע</span>`:''}<span class="box">${t.checks[k]?'✓':''}</span></span></button>`).join('')+
+    HABITS.map(([k,e,l])=>{
+      const cap=k==='strength'&&isStrCap(w,t);
+      const cnt=k==='strength'?`<span class="cnt">${cap?'3/3 ✓':`${s.strength}/3 השבוע`}</span>`:'';
+      const inner=`<span class="lbl"><bdi>${e} ${l}</bdi></span><span class="end">${cnt}<span class="box">${t.checks[k]?'✓':''}</span></span>`;
+      return cap?`<div class="row cap">${inner}</div>`:`<button class="row ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${inner}</button>`;
+    }).join('')+
     `<div class="sub">תוספים</div><div class="chips">`+SUPS.map(([k,l])=>`<button class="chip ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${l}</button>`).join('')+`</div>`;
   const head=w.days.map(d=>`<th class="${d.isToday?'today':''}">${d.isToday?'היום':({ראשון:'א׳',שני:'ב׳',שלישי:'ג׳',רביעי:'ד׳',חמישי:'ה׳',שישי:'ו׳',שבת:'ש׳'})[d.name]}</th>`).join('');
   const rows=HABITS.map(([k,e,l])=>`<tr><td class="nm"><bdi>${e} ${l}</bdi></td>`+w.days.map((d,i)=>{
+    if(k==='strength'&&isStrCap(w,d)) return `<td class="${d.isToday?'today':''}"><span class="dot cap" aria-label="${l}, ${d.name}, 3/3">3/3 ✓</span></td>`;
     const on=d.checks[k]?'on':''; const mark=d.checks[k]?'✓':'';
     if(d.isToday) return `<td class="today"><button class="dot ${on}" data-i="${i}" data-k="${k}" aria-label="${l}, ${d.name}">${mark}</button></td>`;
     return `<td><span class="dot lock ${on}" aria-hidden="true">${mark}</span></td>`;
@@ -419,7 +431,9 @@ async function renderWeek(){
         <div class="photo"><img src="${stock(d.date)}" alt="" loading="lazy">${d.isToday?'<span class="tag">היום</span>':''}</div>
         <div class="dh"><div class="num">${dnum(d.date)}</div><div class="nm">${d.name}</div></div>
         <div class="pb"><i style="width:${pct}%"></i></div>
-        ${HABITS.map(([k,e,l])=>d.isToday
+        ${HABITS.map(([k,e,l])=> (k==='strength'&&isStrCap(w,d))
+          ? `<div class="dayrow cap"><span class="lbl">${l}</span><span class="cnt">3/3 ✓</span></div>`
+          : d.isToday
           ? `<button class="dayrow ${d.checks[k]?'on':''}" data-i="${i}" data-k="${k}"><span class="lbl">${l}</span><span class="box">${d.checks[k]?'✓':''}</span></button>`
           : `<div class="dayrow lock ${d.checks[k]?'on':''}"><span class="lbl">${l}</span><span class="box">${d.checks[k]?'✓':''}</span></div>`).join('')}
         <div class="supg">${SUPS.map(([k,l])=>d.isToday
@@ -434,9 +448,11 @@ async function toggle(off,i,k){
   const w=cache[off]; if(!w) return; const d=w.days[i];
   if(!d.isToday || d.date!==w.today){toast('אפשר לעדכן רק את ההרגלים של היום');return}
   if(!d.id){toast('אין שורה ליום הזה ב־Notion');return}
-  const nv=!d.checks[k]; d.checks[k]=nv; w.summary=sumOf(w.days); rerender();
+  const nv=!d.checks[k];
+  if(k==='strength'&&nv===true&&isStrCap(w,d)){toast('אפשר עד 3 אימוני כוח בשבוע');return}
+  d.checks[k]=nv; w.summary=sumOf(w.days); rerender();
   try{ await api('/api/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,key:k,value:nv,date:d.date})}) }
-  catch(e){ d.checks[k]=!nv; w.summary=sumOf(w.days); rerender(); toast('השמירה ב־Notion נכשלה: '+e.message) }
+  catch(e){ d.checks[k]=!nv; w.summary=sumOf(w.days); rerender(); toast(e.message==='אפשר עד 3 אימוני כוח בשבוע'?e.message:'השמירה ב־Notion נכשלה: '+e.message) }
 }
 function rerender(){ if(view==='today') renderToday(); else if(view==='week') renderWeek(); else if(view==='goals') renderGoalsFull(); }
 ['habitsBody','wgrid'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggle(0,+b.dataset.i,b.dataset.k)}));
