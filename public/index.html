@@ -193,6 +193,15 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 #v-family.on{display:flex;flex-direction:column}
 #v-family .fam-main{height:calc(100vh - 212px);min-height:560px;flex:none}
 @media(max-width:900px){#v-family .fam-main{grid-template-columns:minmax(0,1fr);height:auto}#v-family .fam-cal-grid{min-height:620px}}
+/* daily-page weighing row (not part of the daily % / streak) */
+.wmeas{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:500}
+.wmeas .lbl{font-weight:600;white-space:nowrap}
+.wmeas .val{margin-inline-start:auto;font-weight:700;color:var(--teal);direction:ltr}
+.wmeas .lnk{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:2px;opacity:.85}
+.wmeas form{display:flex;align-items:center;gap:4px;flex:none}
+.wmeas input{width:62px;font:inherit;font-size:13px;direction:ltr;text-align:center;color:var(--ink);background:#fff;border:1.4px solid var(--line);border-radius:8px;padding:3px 4px;outline:none}
+.wmeas input:focus{border-color:var(--teal)}
+.wmeas .go{border:1.4px solid var(--teal);color:var(--teal);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
 /* weight / body measurements */
 .wt-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
 .wt-form{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -392,7 +401,7 @@ function renderToday(){
       const inner=`<span class="lbl"><bdi>${e} ${l}</bdi></span><span class="end">${cnt}<span class="box">${t.checks[k]?'✓':''}</span></span>`;
       return cap?`<div class="row cap">${inner}</div>`:`<button class="row ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${inner}</button>`;
     }).join('')+
-    `<div class="sub">תוספים</div><div class="chips">`+SUPS.map(([k,l])=>`<button class="chip ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${l}</button>`).join('')+`</div>`;
+    `<div class="sub">תוספים</div><div class="chips">`+SUPS.map(([k,l])=>`<button class="chip ${t.checks[k]?'on':''}" data-i="${idx}" data-k="${k}">${l}</button>`).join('')+`</div>`+weighRow(w.today);
   const head=w.days.map(d=>`<th class="${d.isToday?'today':''}">${d.isToday?'היום':({ראשון:'א׳',שני:'ב׳',שלישי:'ג׳',רביעי:'ד׳',חמישי:'ה׳',שישי:'ו׳',שבת:'ש׳'})[d.name]}</th>`).join('');
   const rows=HABITS.map(([k,e,l])=>`<tr><td class="nm"><bdi>${e} ${l}</bdi></td>`+w.days.map((d,i)=>{
     if(k==='strength'&&isStrCap(w,d)) return `<td class="${d.isToday?'today':''}"><span class="dot cap" aria-label="${l}, ${d.name}, 3/3">3/3 ✓</span></td>`;
@@ -538,6 +547,24 @@ async function loadWeather(){
 }
 
 
+/* daily-page weighing row: reads bodyData; never included in sc()/streak (those use the 9 checkboxes only) */
+function weighRow(today){
+  const e=bodyData&&(bodyData.entries||[]).find(x=>x.date===today);
+  const logged=e&&(e.weight!=null||e.waist!=null);
+  const val=logged
+    ? `<span class="val">${e.weight!=null?fmtNum(e.weight)+' ק״ג':''}${e.weight!=null&&e.waist!=null?' · ':''}${e.waist!=null?fmtNum(e.waist)+' ס״מ':''}</span>`
+    : `<a class="lnk" href="?v=weight" data-go="weight">לרשום שקילה</a>`;
+  return `<div class="wmeas"><span class="lbl">⚖️ שקילה</span>${val}`+
+    `<form id="wmeasForm" autocomplete="off"><input id="wmeasW" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="ק״ג" aria-label="משקל בק״ג"><button class="go" type="submit">שמירה</button></form></div>`;
+}
+$('habitsBody').addEventListener('submit',async ev=>{
+  if(ev.target.id!=='wmeasForm') return; ev.preventDefault();
+  const v=$('wmeasW').value.trim(); if(!v){toast('יש להזין משקל');return}
+  try{ await api('/api/body',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weight:v})}); await loadBody(true); toast('נשמר') }
+  catch(err){ toast('השמירה נכשלה: '+err.message) }
+});
+$('habitsBody').addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(a){ev.preventDefault();show(a.dataset.go)} });
+
 /* ---------- weight / body measurements «מדדי גוף» ---------- */
 let bodyData=null;
 function fmtNum(n){return n==null?'—':(Math.round(n*10)/10).toString()}
@@ -583,9 +610,10 @@ function renderBody(){
   $('wtList').innerHTML=rows?`<table class="wt-table"><thead><tr><th>תאריך</th><th class="n">משקל (ק״ג)</th><th class="n">מותניים (ס״מ)</th><th>הערות</th></tr></thead><tbody>${rows}</tbody></table>`
     :`<div class="emptyline" style="padding:12px 14px">${D.shared===false?'מסד «מדדי גוף» עדיין לא שותף עם החיבור.':'אין עדיין מדידות.'}</div>`;
 }
-async function loadBody(){
-  try{ bodyData=await api('/api/body'); renderBody(); }
-  catch(e){ bodyData={today:new Date().toISOString().slice(0,10),entries:[],shared:/שותף/.test(e.message)?false:undefined}; renderBody(); showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
+async function loadBody(quiet){
+  try{ bodyData=await api('/api/body'); renderBody(); if(view==='weight') showErr(''); }
+  catch(e){ bodyData={today:(cache[0]&&cache[0].today)||new Date().toISOString().slice(0,10),entries:[],shared:/שותף/.test(e.message)?false:undefined}; renderBody(); if(!quiet&&view==='weight') showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
+  if(view==='today') renderToday();
 }
 $('wtForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -617,7 +645,7 @@ function show(v){
 $('side').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)show(b.dataset.v)});
 async function init(){ try{ await getWeek(0,true); showErr(''); renderToday(); }catch(e){ showErr('לא הצלחנו לטעון את הנתונים: '+e.message) } }
 {const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family','weight'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='family')famLoad();if(qv==='weight')loadBody()}}
-init(); loadGoals().then(renderToday); loadToday(); loadWeather();
+init(); loadGoals().then(renderToday); loadToday(); loadWeather(); loadBody(true);
 setInterval(()=>{ if(!document.hidden&&(view==='today'||view==='week')){ getWeek(0,true).then(()=>{ if(view==='today')renderToday(); else renderWeek() }).catch(()=>{}) } },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today'){ init(); loadToday() } });
 </script>
