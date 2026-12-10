@@ -6,6 +6,7 @@ const dns = require('dns');
 try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 const demoSnapshot = require('./demo-data');
 const family = require('./family');
+const homeDraft = require('./home-draft');
 
 const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.NOTION_TOKEN || '';
@@ -424,6 +425,13 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/task' && req.method === 'POST') return send(res, 200, await apiTaskAdd(await readBody(req)));
     if (u.pathname === '/api/task/toggle' && req.method === 'POST') return send(res, 200, await apiTaskToggle(await readBody(req)));
     if (u.pathname === '/api/toggle' && req.method === 'POST') return send(res, 200, await apiToggle(await readBody(req)));
+    if (u.pathname === '/api/home-draft') {
+      const wo = parseInt(u.searchParams.get('w') || '0', 10) || 0;
+      return send(res, 200, await homeDraft.apiHomeDraft({ DEMO, queryAll, EVENTS_DS, apiWeek, apiGoals, apiBody, apiFamily, todayISO }, wo));
+    }
+    if (u.pathname === '/home-draft' || u.pathname === '/home-draft/' || ((u.pathname === '/' || u.pathname === '/index.html') && u.searchParams.get('v') === 'home-draft')) {
+      return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/home-draft.html'), 'utf8'), 'text/html; charset=utf-8');
+    }
     if (u.pathname === '/' || u.pathname === '/index.html') {
       let html = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
       const w = weatherCache.data && weatherCache.data.temp != null ? weatherCache.data : null;
