@@ -100,7 +100,8 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 .ev .mark{position:absolute;inset-inline-start:2px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--teal);z-index:1}
 .ev:first-child .mark{background:var(--teal)}
 .task{display:flex;align-items:center;gap:8px;width:100%;padding:6.5px 0;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:500;text-align:start}
-.task.on{color:var(--muted)}.task.on span:last-child{text-decoration:line-through}
+.task.on{color:var(--muted)}.task.on .tt{text-decoration:line-through}
+.task .carry{margin-inline-start:auto;flex:none;font-size:11px;font-weight:700;color:#8A5A12;background:#FBEBCB;border:1px solid #EBD3A3;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .add{margin-top:8px;width:100%;border:1.5px dashed #C9BFAE;color:var(--teal);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600}
 .addin{margin-top:8px;width:100%;border:1.5px solid var(--teal);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink);outline:0}
 .emptyline{color:var(--muted);font-size:13px;padding:10px 0;text-align:center}
@@ -426,7 +427,7 @@ let addingTask=false;
 function renderTasks(){
   const d=todayData; if(!d){ $('tasksBody').innerHTML='<div class="emptyline">טוען…</div>'; return }
   const ts=d.tasks||[];
-  $('tasksBody').innerHTML=(ts.length?ts.map((t,i)=>`<button class="task ${t.done?'on':''}" data-ti="${i}"><span class="box">${t.done?'✓':''}</span><span>${esc(t.title)}</span></button>`).join('')
+  $('tasksBody').innerHTML=(ts.length?ts.map((t,i)=>`<button class="task ${t.done?'on':''}" data-ti="${i}"><span class="box">${t.done?'✓':''}</span><span class="tt">${esc(t.title)}</span>${t.carriedFrom?`<span class="carry">נגרר מ־${+t.carriedFrom.slice(8,10)}.${+t.carriedFrom.slice(5,7)}</span>`:''}</button>`).join('')
       :`<div class="emptyline">${d.tasksShared===false?'מסד «משימות» עדיין לא שותף עם החיבור.':'אין משימות להיום.'}</div>`)+
     (addingTask?`<input class="addin" id="taskIn" maxlength="200" placeholder="שם המשימה, ואז Enter">`:`<button class="add" id="taskAdd" type="button">+ משימה חדשה</button>`);
   if(addingTask){const i=$('taskIn');i.focus();i.addEventListener('keydown',async e=>{

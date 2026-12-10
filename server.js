@@ -190,6 +190,7 @@ async function apiToggle(body) {
 
 // ---------- tasks & schedule (Notion DBs «משימות» and «לו״ז», demo fallback) ----------
 const demoTasks = [
+  { id: 'demo-t0', title: 'לשלוח מסמכים לרואה החשבון', done: false, carriedDaysAgo: 2 },
   { id: 'demo-t1', title: 'לסגור הצעת מחיר ללקוח', done: true },
   { id: 'demo-t2', title: 'לתאם דייט בבית השבוע', done: false },
   { id: 'demo-t3', title: 'להכין נקודות לסיכום השבועי', done: false },
@@ -207,16 +208,27 @@ function hhmm(startStr) {
 }
 async function apiToday() {
   const today = todayISO();
-  if (DEMO) return { demo: true, today, tasks: demoTasks, events: demoEvents };
+  if (DEMO) return { demo: true, today, tasks: demoTasks.map(({ carriedDaysAgo, ...t }) => carriedDaysAgo ? { ...t, carriedFrom: addDays(today, -carriedDaysAgo) } : t), events: demoEvents };
   const [tp, ep] = await Promise.all([
-    queryAll(TASKS_DS, { filter: { property: 'תאריך', date: { equals: today } } }).catch(e => { if (/object_not_found|Could not find/i.test(e.message)) return null; throw e; }),
+    // today's tasks + open (unchecked) tasks from earlier days ("carried over")
+    queryAll(TASKS_DS, { filter: { or: [
+      { property: 'תאריך', date: { equals: today } },
+      { and: [{ property: 'תאריך', date: { before: today } }, { property: 'בוצע', checkbox: { equals: false } }] },
+    ] } }).catch(e => { if (/object_not_found|Could not find/i.test(e.message)) return null; throw e; }),
     queryAll(EVENTS_DS, { filter: { and: [{ property: 'מועד', date: { on_or_after: today } }, { property: 'מועד', date: { on_or_before: today } }] } }).catch(e => { if (/object_not_found|Could not find/i.test(e.message)) return null; throw e; }),
   ]);
-  const tasks = (tp || []).map(pg => ({
-    id: pg.id,
-    title: (pg.properties['משימה'].title || []).map(t => t.plain_text).join(''),
-    done: !!pg.properties['בוצע'].checkbox,
-  })).filter(t => t.title);
+  const tasks = (tp || []).map(pg => {
+    const td = pg.properties['תאריך'] && pg.properties['תאריך'].date;
+    const date = td && td.start ? td.start.slice(0, 10) : '';
+    const t = {
+      id: pg.id,
+      title: (pg.properties['משימה'].title || []).map(t => t.plain_text).join(''),
+      done: !!pg.properties['בוצע'].checkbox,
+    };
+    if (date && date < today) t.carriedFrom = date;
+    return t;
+  }).filter(t => t.title && (!t.carriedFrom || !t.done))
+    .sort((a, b) => (a.carriedFrom && b.carriedFrom) ? a.carriedFrom.localeCompare(b.carriedFrom) : a.carriedFrom ? -1 : b.carriedFrom ? 1 : 0);
   const events = (ep || []).map(pg => {
     const d = pg.properties['מועד'].date;
     return { id: pg.id, title: (pg.properties['אירוע'].title || []).map(t => t.plain_text).join(''), time: hhmm(d && d.start), start: d && d.start };
