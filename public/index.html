@@ -202,6 +202,8 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 .wmeas input{width:62px;font:inherit;font-size:13px;direction:ltr;text-align:center;color:var(--ink);background:#fff;border:1.4px solid var(--line);border-radius:8px;padding:3px 4px;outline:none}
 .wmeas input:focus{border-color:var(--teal)}
 .wmeas .go{border:1.4px solid var(--teal);color:var(--teal);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700}
+.wmeas.due .lbl{color:var(--teal);font-weight:700}
+.wmeas.due .lnk{margin-inline-start:0}
 /* weight / body measurements */
 .wt-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
 .wt-form{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
@@ -548,19 +550,30 @@ async function loadWeather(){
 
 
 /* daily-page weighing row: reads bodyData; never included in sc()/streak (those use the 9 checkboxes only) */
+const WEIGH_EVERY=14; // biweekly weighing + waist measurement
+function daysBetween(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5)}
+function measuredEntries(){return bodyData?((bodyData.entries||[]).filter(e=>e.date&&(e.weight!=null||e.waist!=null)).sort((a,b)=>a.date.localeCompare(b.date))):[]}
+function measText(e){return (e.weight!=null?fmtNum(e.weight)+' ק״ג':'')+(e.weight!=null&&e.waist!=null?' · ':'')+(e.waist!=null?fmtNum(e.waist)+' ס״מ':'')}
+/* daily page: reminder only when due (14+ days since last measurement, or none yet); logged value on the day it was logged; nothing otherwise */
 function weighRow(today){
-  const e=bodyData&&(bodyData.entries||[]).find(x=>x.date===today);
-  const logged=e&&(e.weight!=null||e.waist!=null);
-  const val=logged
-    ? `<span class="val">${e.weight!=null?fmtNum(e.weight)+' ק״ג':''}${e.weight!=null&&e.waist!=null?' · ':''}${e.waist!=null?fmtNum(e.waist)+' ס״מ':''}</span>`
-    : `<a class="lnk" href="?v=weight" data-go="weight">לרשום שקילה</a>`;
-  return `<div class="wmeas"><span class="lbl">⚖️ שקילה</span>${val}`+
-    `<form id="wmeasForm" autocomplete="off"><input id="wmeasW" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="ק״ג" aria-label="משקל בק״ג"><button class="go" type="submit">שמירה</button></form></div>`;
+  if(!bodyData||bodyData.shared===false) return '';
+  const ms=measuredEntries();
+  const t=ms.find(e=>e.date===today);
+  if(t) return `<div class="wmeas"><span class="lbl">⚖️ שקילה</span><span class="val">${measText(t)}</span></div>`;
+  const last=ms.filter(e=>e.date<today).pop();
+  const due=!last||daysBetween(last.date,today)>=WEIGH_EVERY;
+  if(!due) return '';
+  return `<div class="wmeas due"><span class="lbl">⚖️ זמן לשקילה ומדידת מותניים</span>`+
+    `<a class="lnk" href="?v=weight" data-go="weight">לדף המשקל</a>`+
+    `<form id="wmeasForm" autocomplete="off">`+
+    `<input id="wmeasW" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="ק״ג" aria-label="משקל בק״ג">`+
+    `<input id="wmeasS" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="ס״מ" aria-label="היקף מותניים בס״מ">`+
+    `<button class="go" type="submit">שמירה</button></form></div>`;
 }
 $('habitsBody').addEventListener('submit',async ev=>{
   if(ev.target.id!=='wmeasForm') return; ev.preventDefault();
-  const v=$('wmeasW').value.trim(); if(!v){toast('יש להזין משקל');return}
-  try{ await api('/api/body',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weight:v})}); await loadBody(true); toast('נשמר') }
+  const v=$('wmeasW').value.trim(), ws=$('wmeasS')?$('wmeasS').value.trim():''; if(!v&&!ws){toast('יש להזין משקל או היקף מותניים');return}
+  try{ await api('/api/body',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weight:v,waist:ws})}); await loadBody(true); toast('נשמר') }
   catch(err){ toast('השמירה נכשלה: '+err.message) }
 });
 $('habitsBody').addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(a){ev.preventDefault();show(a.dataset.go)} });
@@ -582,8 +595,13 @@ function renderBody(){
   const withS=es.filter(e=>e.waist!=null); const lastS=withS[withS.length-1];
   const delta=last&&prev?(last.weight-prev.weight):null;
   const dtxt=delta==null?'':`<div class="d">${delta>0?'+':''}${fmtNum(delta)} ק״ג מהמדידה הקודמת</div>`;
+  const msAll=measuredEntries();
+  const lastM=msAll[msAll.length-1];
+  let nextTxt='היום';
+  if(lastM){ const nx=addDays(lastM.date,WEIGH_EVERY); nextTxt=nx<=D.today?'היום':`${fmt(nx)}.${nx.slice(0,4)}`; }
+  const nextStat=bodyData.shared===false?'':`<div class="wt-stat"><div class="k">השקילה הבאה</div><div class="v" style="font-size:18px">${nextTxt}</div></div>`;
   $('wtStats').innerHTML=
-    `<div class="wt-stat"><div class="k">משקל אחרון</div><div class="v">${fmtNum(last&&last.weight)} <small>ק״ג</small></div>${dtxt}</div>`+
+    `<div class="wt-stat"><div class="k">משקל אחרון</div><div class="v">${fmtNum(last&&last.weight)} <small>ק״ג</small></div>${dtxt}</div>`+nextStat+
     `<div class="wt-stat"><div class="k">היקף מותניים אחרון</div><div class="v">${fmtNum(lastS&&lastS.waist)} <small>ס״מ</small></div></div>`+
     `<div class="wt-stat"><div class="k">מספר מדידות</div><div class="v">${es.length}</div></div>`;
   // trend (weight)
