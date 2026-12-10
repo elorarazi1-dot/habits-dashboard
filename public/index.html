@@ -193,6 +193,33 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 #v-family.on{display:flex;flex-direction:column}
 #v-family .fam-main{height:calc(100vh - 212px);min-height:560px;flex:none}
 @media(max-width:900px){#v-family .fam-main{grid-template-columns:minmax(0,1fr);height:auto}#v-family .fam-cal-grid{min-height:620px}}
+/* weight / body measurements */
+.wt-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+.wt-form{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.wt-date{font-size:13px;font-weight:600;color:var(--muted)}
+.wt-f label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.wt-f input,.wt-f textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.6px solid var(--line);border-radius:11px;padding:8px 11px;outline:none}
+.wt-f input:focus,.wt-f textarea:focus{border-color:var(--teal)}
+.wt-f input[type=number]{direction:ltr;text-align:right}
+.wt-save{background:var(--teal);color:#fff;border-radius:11px;padding:9px 16px;font-size:15px;font-weight:700;margin-top:2px}
+.wt-save:disabled{opacity:.5;cursor:default}
+.wt-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.wt-stats{display:flex;gap:10px;flex-wrap:wrap;padding:12px 14px}
+.wt-stat{flex:1;min-width:120px;background:#F3F2EA;border-radius:12px;padding:8px 12px}
+.wt-stat .k{font-size:12px;font-weight:600;color:var(--muted)}
+.wt-stat .v{font-size:22px;font-weight:800;direction:ltr;text-align:right}
+.wt-stat .v small{font-size:12px;font-weight:700;color:var(--muted)}
+.wt-stat .d{font-size:12px;font-weight:700;color:var(--teal);direction:ltr;text-align:right}
+.wt-chart{padding:10px 12px 6px}
+.wt-chart svg{width:100%;height:auto;display:block}
+.wt-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.wt-table th{font-weight:700;color:var(--muted);font-size:12.5px;text-align:start;padding:8px 14px;border-bottom:1px solid var(--line)}
+.wt-table td{padding:8px 14px;border-bottom:1px dashed var(--line);font-weight:500}
+.wt-table td.n{direction:ltr;text-align:right;font-weight:700}
+.wt-table th.n{text-align:right}
+.wt-table tr:last-child td{border-bottom:0}
+.wt-table .today{color:var(--teal);font-weight:800}
+@media(max-width:900px){.wt-main{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -205,6 +232,7 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
       <button class="tab nav-btn" data-v="month">חודש</button>
       <button class="tab nav-btn" data-v="goals">מטרות</button>
       <button class="tab nav-btn" data-v="family">המשפחה</button>
+      <button class="tab nav-btn" data-v="weight">משקל</button>
     </nav>
     <span class="badge hide" id="demoBadge">מצב הדגמה</span>
   </header>
@@ -260,6 +288,27 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 
   <!-- FAMILY (read-only) -->
   <section class="view" id="v-family"></section>
+
+  <!-- WEIGHT -->
+  <section class="view" id="v-weight">
+    <div class="top"><h2>משקל ומדדי גוף</h2></div>
+    <div class="wt-main">
+      <article class="card"><h3>רישום להיום</h3>
+        <form class="wt-form" id="wtForm" autocomplete="off">
+          <div class="wt-date" id="wtDate"></div>
+          <div class="wt-f"><label for="wtWeight">משקל (ק״ג)</label><input id="wtWeight" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="83.0"></div>
+          <div class="wt-f"><label for="wtWaist">היקף מותניים (ס״מ) <span style="font-weight:500;color:var(--muted)">· לא חובה</span></label><input id="wtWaist" type="number" inputmode="decimal" step="0.1" min="30" max="250"></div>
+          <div class="wt-f"><label for="wtNotes">הערות</label><textarea id="wtNotes" rows="2" maxlength="500"></textarea></div>
+          <button class="wt-save" type="submit" id="wtSave">שמירה</button>
+        </form>
+      </article>
+      <div class="wt-side">
+        <div class="wt-stats" id="wtStats"></div>
+        <article class="card"><h3>מגמה</h3><div class="wt-chart" id="wtChart"></div></article>
+        <article class="card"><h3>היסטוריה</h3><div id="wtList"></div></article>
+      </div>
+    </div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -488,6 +537,71 @@ async function loadWeather(){
   try{ const w=await api('/api/weather'); paintWeather(w); }catch(e){}
 }
 
+
+/* ---------- weight / body measurements «מדדי גוף» ---------- */
+let bodyData=null;
+function fmtNum(n){return n==null?'—':(Math.round(n*10)/10).toString()}
+function renderBody(){
+  const D=bodyData; if(!D) return;
+  const es=[...(D.entries||[])].filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date));
+  $('wtDate').textContent=heDate(D.today);
+  const t=es.find(e=>e.date===D.today);
+  const ae=document.activeElement;
+  if(t && (!ae || !['wtWeight','wtWaist','wtNotes'].includes(ae.id))){
+    $('wtWeight').value=t.weight==null?'':t.weight; $('wtWaist').value=t.waist==null?'':t.waist; $('wtNotes').value=t.notes||'';
+  }
+  const withW=es.filter(e=>e.weight!=null);
+  const last=withW[withW.length-1], prev=withW[withW.length-2];
+  const withS=es.filter(e=>e.waist!=null); const lastS=withS[withS.length-1];
+  const delta=last&&prev?(last.weight-prev.weight):null;
+  const dtxt=delta==null?'':`<div class="d">${delta>0?'+':''}${fmtNum(delta)} ק״ג מהמדידה הקודמת</div>`;
+  $('wtStats').innerHTML=
+    `<div class="wt-stat"><div class="k">משקל אחרון</div><div class="v">${fmtNum(last&&last.weight)} <small>ק״ג</small></div>${dtxt}</div>`+
+    `<div class="wt-stat"><div class="k">היקף מותניים אחרון</div><div class="v">${fmtNum(lastS&&lastS.waist)} <small>ס״מ</small></div></div>`+
+    `<div class="wt-stat"><div class="k">מספר מדידות</div><div class="v">${es.length}</div></div>`;
+  // trend (weight)
+  if(withW.length<2){
+    $('wtChart').innerHTML=`<div class="emptyline" style="padding:14px 4px">${withW.length?'נקודה אחת — המגמה תופיע מהמדידה הבאה.':'אין עדיין מדידות.'}</div>`;
+  } else {
+    const W=640,H=200,pl=44,pr=16,pt=18,pb=30;
+    const xs=withW.map(e=>Date.parse(e.date+'T12:00:00Z'));
+    const ys=withW.map(e=>e.weight);
+    const minX=Math.min(...xs),maxX=Math.max(...xs);
+    let minY=Math.min(...ys),maxY=Math.max(...ys);
+    if(maxY-minY<2){const mid=(maxY+minY)/2;minY=mid-1;maxY=mid+1}
+    const pad=(maxY-minY)*0.15; minY-=pad; maxY+=pad;
+    const X=x=>pl+(maxX===minX?0.5:(x-minX)/(maxX-minX))*(W-pl-pr);
+    const Y=y=>pt+(1-(y-minY)/(maxY-minY))*(H-pt-pb);
+    const pts=withW.map((e,i)=>[X(xs[i]),Y(ys[i])]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#1F6F6B"/><text x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#2F4A3A">${fmtNum(ys[i])}</text>`).join('');
+    const xl=withW.map((e,i)=>`<text x="${X(xs[i]).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6B7A6E">${fmt(e.date)}</text>`).join('');
+    const gy=[minY+(maxY-minY)*0.15, (minY+maxY)/2, maxY-(maxY-minY)*0.15].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#E4DCCB"/><text x="${pl-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6B7A6E">${fmtNum(v)}</text>`).join('');
+    $('wtChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="מגמת משקל">${gy}<path d="${line}" fill="none" stroke="#1F6F6B" stroke-width="2.5" stroke-linejoin="round"/>${dots}${xl}</svg>`;
+  }
+  const rows=[...es].reverse().map(e=>`<tr><td class="${e.date===D.today?'today':''}">${fmt(e.date)}.${e.date.slice(0,4)}${e.date===D.today?' · היום':''}</td><td class="n">${fmtNum(e.weight)}</td><td class="n">${fmtNum(e.waist)}</td><td>${esc(e.notes||'')}</td></tr>`).join('');
+  $('wtList').innerHTML=rows?`<table class="wt-table"><thead><tr><th>תאריך</th><th class="n">משקל (ק״ג)</th><th class="n">מותניים (ס״מ)</th><th>הערות</th></tr></thead><tbody>${rows}</tbody></table>`
+    :`<div class="emptyline" style="padding:12px 14px">${D.shared===false?'מסד «מדדי גוף» עדיין לא שותף עם החיבור.':'אין עדיין מדידות.'}</div>`;
+}
+async function loadBody(){
+  try{ bodyData=await api('/api/body'); renderBody(); }
+  catch(e){ bodyData={today:new Date().toISOString().slice(0,10),entries:[],shared:/שותף/.test(e.message)?false:undefined}; renderBody(); showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
+}
+$('wtForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const weight=$('wtWeight').value.trim(), waist=$('wtWaist').value.trim(), notes=$('wtNotes').value.trim();
+  if(!weight&&!waist){toast('יש להזין משקל או היקף מותניים');return}
+  const b=$('wtSave'); b.disabled=true;
+  try{
+    await api('/api/body',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weight,waist,notes})});
+    bodyData=await api('/api/body'); renderBody();
+    const t=(bodyData.entries||[]).find(x=>x.date===bodyData.today);
+    if(t){$('wtWeight').value=t.weight==null?'':t.weight; $('wtWaist').value=t.waist==null?'':t.waist; $('wtNotes').value=t.notes||''}
+    toast('נשמר');
+  }catch(err){ toast('השמירה נכשלה: '+err.message) }
+  finally{ b.disabled=false }
+});
+
 /* ---------- family tab (read-only; shared renderer with /family) ---------- */
 let fam=null;
 function famLoad(){ if(!fam) fam=FamilyView.mount($('v-family'),{variant:'tab',refreshMs:300000}); else fam.load(); }
@@ -497,12 +611,12 @@ function show(v){
   view=v;
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals()} if(v==='family')famLoad();
+  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals()} if(v==='family')famLoad(); if(v==='weight')loadBody();
   window.scrollTo(0,0);
 }
 $('side').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)show(b.dataset.v)});
 async function init(){ try{ await getWeek(0,true); showErr(''); renderToday(); }catch(e){ showErr('לא הצלחנו לטעון את הנתונים: '+e.message) } }
-{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='family')famLoad()}}
+{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family','weight'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='family')famLoad();if(qv==='weight')loadBody()}}
 init(); loadGoals().then(renderToday); loadToday(); loadWeather();
 setInterval(()=>{ if(!document.hidden&&(view==='today'||view==='week')){ getWeek(0,true).then(()=>{ if(view==='today')renderToday(); else renderWeek() }).catch(()=>{}) } },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today'){ init(); loadToday() } });

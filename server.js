@@ -13,6 +13,7 @@ const DAYS_DS = process.env.DAYS_DS || '42a0a0f3-96d9-8177-aa44-000bcfb3f529';
 const GOALS_DS = process.env.GOALS_DS || '42a0a0f3-96d9-81bd-a264-000b03a3c8f6';
 const TASKS_DS = process.env.TASKS_DS || '42b0a0f3-96d9-819e-a001-000b7fb745d2';
 const EVENTS_DS = process.env.EVENTS_DS || '42b0a0f3-96d9-8158-8c0b-000b0f630eb4';
+const BODY_DS = process.env.BODY_DS || '4320a0f3-96d9-81a1-99ce-000b9ac2917f'; // «מדדי גוף»
 const TZ = 'Asia/Jerusalem';
 const DEMO = !TOKEN;
 
@@ -276,6 +277,61 @@ async function apiFamily(ym) {
   return family.buildFamily({ events, goals, today, ym, eventsShared });
 }
 
+// ---------- body measurements «מדדי גוף» (upsert one row per date) ----------
+const BODY_PROPS = { title: 'רשומה', date: 'תאריך', weight: 'משקל (ק״ג)', waist: 'היקף מותניים (ס״מ)', notes: 'הערות' };
+const demoBody = [{ id: 'demo-b1', date: '2026-12-10', weight: 83, waist: null, notes: '' }];
+function dmyTitle(iso) { return Number(iso.slice(8, 10)) + '.' + Number(iso.slice(5, 7)) + '.' + iso.slice(0, 4); }
+function mapBody(pg) {
+  const p = pg.properties, d = p[BODY_PROPS.date] && p[BODY_PROPS.date].date;
+  const rt = x => (x && x.rich_text ? x.rich_text.map(t => t.plain_text).join('') : '');
+  return { id: pg.id, date: d && d.start ? d.start.slice(0, 10) : null, weight: p[BODY_PROPS.weight] ? p[BODY_PROPS.weight].number : null, waist: p[BODY_PROPS.waist] ? p[BODY_PROPS.waist].number : null, notes: rt(p[BODY_PROPS.notes]) };
+}
+async function apiBody() {
+  const today = todayISO();
+  if (DEMO) return { demo: true, today, entries: [...demoBody].sort((a, b) => a.date.localeCompare(b.date)) };
+  const pages = await queryAll(BODY_DS, { sorts: [{ property: BODY_PROPS.date, direction: 'ascending' }] });
+  return { demo: false, today, entries: pages.map(mapBody).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date)) };
+}
+function numOrNull(v, lo, hi, label) {
+  if (v === undefined || v === null || v === '') return undefined; // not provided
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < lo || n > hi) { const e = new Error(label + ' לא תקין'); e.status = 400; throw e; }
+  return Math.round(n * 10) / 10;
+}
+async function apiBodyLog(body) {
+  const today = todayISO();
+  const date = body.date ? String(body.date) : today;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date !== today) { const e = new Error('אפשר לרשום מדדים רק להיום'); e.status = 403; throw e; }
+  const weight = numOrNull(body.weight, 20, 300, 'משקל');
+  const waist = numOrNull(body.waist, 30, 250, 'היקף מותניים');
+  const notes = body.notes === undefined || body.notes === null ? undefined : String(body.notes).trim().slice(0, 500);
+  if (weight === undefined && waist === undefined && notes === undefined) { const e = new Error('חסר משקל או היקף'); e.status = 400; throw e; }
+  if (weight === undefined && waist === undefined && notes === '') { const e = new Error('חסר משקל או היקף'); e.status = 400; throw e; }
+  if (DEMO) {
+    let r = demoBody.find(x => x.date === date);
+    if (!r) { r = { id: 'demo-b' + Date.now(), date, weight: null, waist: null, notes: '' }; demoBody.push(r); }
+    if (weight !== undefined) r.weight = weight;
+    if (waist !== undefined) r.waist = waist;
+    if (notes !== undefined) r.notes = notes;
+    return { ok: true, demo: true, entry: r };
+  }
+  const found = await queryAll(BODY_DS, { filter: { property: BODY_PROPS.date, date: { equals: date } } });
+  const props = {};
+  if (weight !== undefined) props[BODY_PROPS.weight] = { number: weight };
+  if (waist !== undefined) props[BODY_PROPS.waist] = { number: waist };
+  if (notes !== undefined) props[BODY_PROPS.notes] = { rich_text: notes ? [{ text: { content: notes } }] : [] };
+  let pg;
+  if (found.length) {
+    pg = await notion('PATCH', `/v1/pages/${found[0].id}`, { properties: props });
+  } else {
+    pg = await notion('POST', '/v1/pages', {
+      parent: { type: 'data_source_id', data_source_id: BODY_DS },
+      properties: { [BODY_PROPS.title]: { title: [{ text: { content: dmyTitle(date) } }] }, [BODY_PROPS.date]: { date: { start: date } }, ...props },
+    });
+  }
+  return { ok: true, updated: found.length > 0, entry: mapBody(pg) };
+}
+
 let weatherCache = { at: 0, data: null };
 const WUA = 'habits-dashboard/1.0 (+https://elor-habits-dashboard.onrender.com)';
 const WCODE_HE = [[0,'שמיים בהירים'],[1,'בהיר ברובו'],[2,'מעונן חלקית'],[3,'מעונן'],[45,'ערפל'],[48,'ערפל'],[51,'טפטוף'],[53,'טפטוף'],[55,'טפטוף'],[56,'טפטוף'],[57,'טפטוף'],[61,'גשם'],[63,'גשם'],[65,'גשם'],[66,'גשם קפוא'],[67,'גשם קפוא'],[71,'שלג'],[73,'שלג'],[75,'שלג'],[77,'שלג'],[80,'ממטרים'],[81,'ממטרים'],[82,'ממטרים'],[85,'שלג'],[86,'שלג'],[95,'סופת רעמים'],[96,'סופת רעמים'],[99,'סופת רעמים']];
@@ -350,6 +406,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
     if (u.pathname === '/api/family') return send(res, 200, await apiFamily(u.searchParams.get('ym')));
     if (u.pathname === '/family' || u.pathname === '/family/') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/family.html'), 'utf8'), 'text/html; charset=utf-8');
+    if (u.pathname === '/api/body' && req.method === 'GET') return send(res, 200, await apiBody());
+    if (u.pathname === '/api/body' && req.method === 'POST') return send(res, 200, await apiBodyLog(await readBody(req)));
     if (u.pathname === '/api/today') return send(res, 200, await apiToday());
     if (u.pathname === '/api/task' && req.method === 'POST') return send(res, 200, await apiTaskAdd(await readBody(req)));
     if (u.pathname === '/api/task/toggle' && req.method === 'POST') return send(res, 200, await apiTaskToggle(await readBody(req)));
