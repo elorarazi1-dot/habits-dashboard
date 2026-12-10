@@ -345,7 +345,7 @@ const dnum=iso=>+iso.slice(8);
 const stock=iso=>`/img/${String((Math.floor(Date.parse(iso+'T00:00:00Z')/864e5)%14+14)%14+1).padStart(2,'0')}.jpg`;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
 function showErr(m){$('err').innerHTML=m?`<div class="err">${m}</div>`:''}
-async function api(u,o){const r=await fetch(u,o);const j=await r.json();if(!r.ok)throw new Error(j.error||'שגיאה');return j}
+async function api(u,o){const r=await fetch(u,o);const j=await r.json();if(!r.ok){const er=new Error(j.error||'שגיאה');er.code=j.code;throw er}return j}
 const sumOf=days=>Object.fromEntries(ALL.map(k=>[k,days.filter(d=>d.checks[k]).length]));
 const STRENGTH_WEEK_CAP=3;
 const isStrCap=(w,d)=>!d.checks.strength && (w.summary.strength>=STRENGTH_WEEK_CAP);
@@ -556,7 +556,7 @@ function measuredEntries(){return bodyData?((bodyData.entries||[]).filter(e=>e.d
 function measText(e){return (e.weight!=null?fmtNum(e.weight)+' ק״ג':'')+(e.weight!=null&&e.waist!=null?' · ':'')+(e.waist!=null?fmtNum(e.waist)+' ס״מ':'')}
 /* daily page: reminder only when due (14+ days since last measurement, or none yet); logged value on the day it was logged; nothing otherwise */
 function weighRow(today){
-  if(!bodyData||bodyData.shared===false) return '';
+  if(!bodyData||bodyData.failed) return ''; // data unavailable: show nothing rather than a false reminder
   const ms=measuredEntries();
   const t=ms.find(e=>e.date===today);
   if(t) return `<div class="wmeas"><span class="lbl">⚖️ שקילה</span><span class="val">${measText(t)}</span></div>`;
@@ -599,7 +599,7 @@ function renderBody(){
   const lastM=msAll[msAll.length-1];
   let nextTxt='היום';
   if(lastM){ const nx=addDays(lastM.date,WEIGH_EVERY); nextTxt=nx<=D.today?'היום':`${fmt(nx)}.${nx.slice(0,4)}`; }
-  const nextStat=bodyData.shared===false?'':`<div class="wt-stat"><div class="k">השקילה הבאה</div><div class="v" style="font-size:18px">${nextTxt}</div></div>`;
+  const nextStat=bodyData.failed?'':`<div class="wt-stat"><div class="k">השקילה הבאה</div><div class="v" style="font-size:18px">${nextTxt}</div></div>`;
   $('wtStats').innerHTML=
     `<div class="wt-stat"><div class="k">משקל אחרון</div><div class="v">${fmtNum(last&&last.weight)} <small>ק״ג</small></div>${dtxt}</div>`+nextStat+
     `<div class="wt-stat"><div class="k">היקף מותניים אחרון</div><div class="v">${fmtNum(lastS&&lastS.waist)} <small>ס״מ</small></div></div>`+
@@ -630,7 +630,7 @@ function renderBody(){
 }
 async function loadBody(quiet){
   try{ bodyData=await api('/api/body'); renderBody(); if(view==='weight') showErr(''); }
-  catch(e){ bodyData={today:(cache[0]&&cache[0].today)||new Date().toISOString().slice(0,10),entries:[],shared:/שותף/.test(e.message)?false:undefined}; renderBody(); if(!quiet&&view==='weight') showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
+  catch(e){ bodyData={today:(cache[0]&&cache[0].today)||new Date().toISOString().slice(0,10),entries:[],failed:true,shared:e.code==='not_shared'?false:undefined}; renderBody(); if(!quiet&&view==='weight') showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
   if(view==='today') renderToday();
 }
 $('wtForm').addEventListener('submit',async e=>{
