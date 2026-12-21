@@ -12,3 +12,7 @@ services:
         value: "22"
       - key: NOTION_TOKEN
         sync: false
+      - key: WHOOP_DS
+        value: "43c0a0f3-96d9-8112-89f5-000b3c3bf72c"
+      - key: BODY_DS
+        value: "4320a0f3-96d9-81a1-99ce-000b9ac2917f"

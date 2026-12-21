@@ -19,7 +19,10 @@
 <link rel="stylesheet" href="/family.css">
 </head>
 <body class="noy">
-<div class="page" id="fam"></div>
+<div class="page">
+  <a class="fam-back" href="/">חזרה ללוח</a>
+  <div id="fam"></div>
+</div>
 <script src="/family-render.js"></script>
 <script>FamilyView.mount(document.getElementById('fam'),{variant:'noy',refreshMs:300000});</script>
 </body>

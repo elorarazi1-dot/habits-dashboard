@@ -7,9 +7,9 @@
   --date:#C98B5B; --date-ink:#A8683A;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3;height:100%}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3;height:100%;overflow-x:hidden}
 body{min-height:100vh}
-.page{max-width:1640px;margin:0 auto;padding:12px 20px 12px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.page{max-width:1640px;margin:0 auto;padding:12px 20px 12px;height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:100%}
 .hdr{display:flex;align-items:center;gap:22px;min-height:40px;margin-bottom:8px;flex-wrap:wrap;flex:none}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.2px}.brand span{color:var(--teal)}
 .tabs{display:flex;gap:6px}
@@ -31,3 +31,9 @@ body{min-height:100vh}
 
 /* standalone /family page: the page fills the tablet screen */
 html,body{height:100%}
+.fam-back{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-size:13px;font-weight:700;text-decoration:none;margin-bottom:8px}
+@media (max-width:800px){
+  html,body{height:auto;overflow-x:hidden}
+  body{min-height:100vh}
+  .page{height:auto;min-height:100vh;overflow:visible;padding:10px 12px 20px}
+}
