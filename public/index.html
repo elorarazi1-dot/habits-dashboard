@@ -24,15 +24,15 @@
   --r:18px; --serif:'Heebo',system-ui,sans-serif; --sans:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.3;overflow-x:hidden;max-width:100%}
 body{min-height:100vh}
 button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .page{max-width:1640px;margin:0 auto;padding:16px 22px 28px}
 .hdr{display:flex;align-items:center;gap:22px;min-height:42px;margin-bottom:10px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:20px;letter-spacing:-.2px}
 .brand span{color:var(--teal)}
-.tabs{display:flex;gap:6px}
-.tab{display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;max-width:100%}
+.tab{display:inline-flex;align-items:center;padding:6px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none}
 .tab.on{background:var(--teal);color:#fff}
 .badge{background:var(--teal-soft);color:var(--teal);border-radius:9px;font-size:12.5px;font-weight:700;padding:4px 10px}
 .hide{display:none!important}
@@ -232,6 +232,54 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 .wt-table tr:last-child td{border-bottom:0}
 .wt-table .today{color:var(--teal);font-weight:800}
 @media(max-width:900px){.wt-main{grid-template-columns:minmax(0,1fr)}}
+.home-extra{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.whoop-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.whoop-sum .metric{min-height:78px}
+.agendas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.ag-day{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);align-items:start}
+.ag-day:last-child{border-bottom:0}
+.ag-day.today{background:var(--teal-faint);border-radius:12px;margin:2px -6px;padding:8px 6px;border-bottom-color:transparent}
+.ag-day.past{opacity:.62}
+.ag-day .dn{font-size:13px;font-weight:700;color:var(--muted)}
+.ag-day .dd{font-size:15px;font-weight:800;direction:ltr;text-align:right}
+.ag-ev{display:flex;align-items:baseline;gap:8px;background:#EEF3F1;border-inline-start:3px solid var(--teal);border-radius:8px;padding:5px 8px;font-size:13.5px;font-weight:600;min-width:0;margin-bottom:5px}
+.ag-ev.fam{background:#F8EBDD;border-inline-start-color:#C98B5B}
+.ag-ev .tm{font-size:12px;font-weight:800;color:var(--teal);direction:ltr;flex:none}
+.ag-ev .tt{min-width:0;overflow-wrap:anywhere}
+.meas-mini{display:flex;gap:8px}
+.meas-mini .m{flex:1;background:#F3F2EA;border-radius:12px;padding:8px 10px;min-width:0}
+.meas-mini .k{font-size:12px;color:var(--muted);font-weight:600}
+.meas-mini .v{font-size:22px;font-weight:800;direction:ltr;text-align:right}
+.meas-mini .d{font-size:11.5px;color:var(--muted);font-weight:600}
+.home-link{display:inline-flex;margin-top:8px;color:var(--teal);font-size:13px;font-weight:700;text-decoration:none}
+.note{background:#F3F2EA;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.45}
+.note b{color:var(--teal)}
+.wt-form.off{opacity:.55;pointer-events:none}
+.whoop-table{width:100%;border-collapse:collapse;font-size:13px}
+.whoop-table th{font-weight:700;color:var(--muted);font-size:12px;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.whoop-table td{padding:8px 10px;border-bottom:1px dashed var(--line);font-weight:500;vertical-align:top}
+.whoop-table td.n{direction:ltr;text-align:right;font-weight:700}
+.whoop-cards{display:none;flex-direction:column;gap:10px;padding:10px}
+.whoop-card{background:#F3F2EA;border-radius:12px;padding:10px 12px}
+.whoop-card .hd{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin-bottom:6px}
+.whoop-card .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:13px}
+.whoop-card .grid span{color:var(--muted);font-weight:600}
+.fam-sec{margin-top:16px}
+.fam-sec h3{font-size:18px;margin-bottom:10px}
+.fam-up{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rec-hi{color:#1F6F6B}.rec-mid{color:#8A5A12}.rec-lo{color:#8A3A2A}
+@media(max-width:1100px){
+  .home-extra,.agendas{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .tabs{flex-wrap:wrap;overflow:visible;gap:6px}
+  .tab{flex:none;padding:6px 12px}
+  .whoop-sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .whoop-table{display:none}
+  .whoop-cards{display:flex}
+  #v-family .fam-cal-grid{display:none}
+  #v-family .fam-main{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -245,6 +293,7 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
       <button class="tab nav-btn" data-v="goals">מטרות</button>
       <button class="tab nav-btn" data-v="family">המשפחה</button>
       <button class="tab nav-btn" data-v="weight">משקל</button>
+      <button class="tab nav-btn" data-v="whoop">מדדי Whoop</button>
     </nav>
     <span class="badge hide" id="demoBadge">מצב הדגמה</span>
   </header>
@@ -257,11 +306,20 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
       <div class="greet"><h1 id="greet">שלום, אלאור</h1><p id="hdate"></p></div>
     </div>
     <section class="metrics" id="kpis"></section>
+    <section class="whoop-sum" id="whoopSum"></section>
     <section class="mid">
       <article class="card"><h3>ההרגלים של היום</h3><div class="body" id="habitsBody"></div></article>
       <article class="card"><h3>השבוע שלי</h3><div class="body" id="wgrid"></div></article>
       <article class="card"><h3>לו״ז היום</h3><div class="body" id="schedBody"></div></article>
       <article class="card"><h3>משימות היום</h3><div class="body" id="tasksBody"></div></article>
+    </section>
+    <section class="home-extra">
+      <article class="card"><h3>מדידות גוף</h3><div class="body" id="measBody"></div></article>
+      <article class="card"><h3>סיכום Whoop</h3><div class="body" id="whoopHome"></div></article>
+    </section>
+    <section class="agendas">
+      <article class="card"><h3>השבוע בלו״ז</h3><div class="body" id="weekAgenda"></div></article>
+      <article class="card"><h3>השבוע הבא</h3><div class="body" id="nextAgenda"></div></article>
     </section>
     <div class="glabel">מטרות</div>
     <section class="goals" id="goalStrip"></section>
@@ -296,6 +354,7 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
   <section class="view" id="v-goals">
     <div class="top"><h2>המטרות שלי</h2></div>
     <div class="goals page-goals" id="goalsFull"></div>
+    <section class="fam-sec" id="goalsFamily"></section>
   </section>
 
   <!-- FAMILY (read-only) -->
@@ -320,6 +379,18 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
         <article class="card"><h3>היסטוריה</h3><div id="wtList"></div></article>
       </div>
     </div>
+    <div class="note hide" id="wtNote"></div>
+  </section>
+
+  <!-- WHOOP (read-only) -->
+  <section class="view" id="v-whoop">
+    <div class="top"><h2>מדדי Whoop</h2><span class="badge">צפייה בלבד</span></div>
+    <div class="note hide" id="whoopNote"></div>
+    <div class="wt-stats" id="whoopStats"></div>
+    <article class="card" style="margin-top:14px"><h3>הימים האחרונים</h3>
+      <div id="whoopTable"></div>
+      <div class="whoop-cards" id="whoopCards"></div>
+    </article>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -338,7 +409,7 @@ const WD_LONG=['יום ראשון','יום שני','יום שלישי','יום �
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const WCODE=[[[0],'שמיים בהירים'],[[1],'בהיר ברובו'],[[2],'מעונן חלקית'],[[3],'מעונן'],[[45,48],'ערפל'],[[51,53,55,56,57],'טפטוף'],[[61,63,65],'גשם'],[[66,67],'גשם קפוא'],[[71,73,75,77,85,86],'שלג'],[[80,81,82],'ממטרים'],[[95,96,99],'סופת רעמים']];
 const $=id=>document.getElementById(id);
-const cache={}; let wOff=0, mOff=0, view='today', goalsData=null;
+const cache={}; let wOff=0, mOff=0, view='today', goalsData=null, familyData=null, whoopData=null, homeDraft=null;
 
 const sc=d=>ALL.filter(k=>d.checks[k]).length;
 const fmt=iso=>{const [,m,d]=iso.split('-');return `${+d}.${+m}`};
@@ -413,7 +484,7 @@ function renderToday(){
     return `<td><span class="dot lock ${on}" aria-hidden="true">${mark}</span></td>`;
   }).join('')+`</tr>`).join('');
   $('wgrid').innerHTML=`<table class="wg"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
-  renderSched(); renderTasks(); renderGoalStrip();
+  renderSched(); renderTasks(); renderGoalStrip(); renderMeasHome(); renderWhoopHome(); renderAgendas();
 }
 
 /* schedule + tasks */
@@ -454,6 +525,21 @@ const AREAS=[
  ['בריאות','g-hlt','<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.2-8.2C1 10.2 2.2 6.8 5.5 6.2 7.4 5.9 9 7 12 9.5 15 7 16.6 5.9 18.5 6.2c3.3.6 4.5 4 2.7 6.6C19 16.6 12 21 12 21z"/></svg>',''],
  ['הכנסה','g-inc','<svg viewBox="0 0 24 24"><path d="M4 19V8m5 11V5m5 14V10m5 9V3"/></svg>','ארזי מיטב'],
  ['התפתחות','g-grw','<svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c2-3 5-5 8-6-1 4-3 6-8 6zm0 0C10 8 7 6 4 5c1 4 3 6 8 6zM7 21h10"/></svg>','']];
+function familyGoalMatch(title){
+  const gs=(familyData&&familyData.goals)||[];
+  const t=String(title||'');
+  const exact=gs.find(x=>x.title===t); if(exact) return exact;
+  const rules=[
+    [/דייט\S*\s+בבית/, /דייט\S*\s+בבית/],
+    [/דייט\S*\s+בחוץ/, /דייט\S*\s+בחוץ/],
+    [/חופשה זוגית/, /חופשה זוגית/],
+    [/חופש\S*\s+משפחתי/, /חופש\S*\s+משפחתי/],
+    [/סוף שבוע|סופ["״'׳]?ש/, /סוף שבוע|סופ["״'׳]?ש/],
+    [/תכנון/, /תכנון/],
+  ];
+  for(const [a,b] of rules){ if(a.test(t)){ const hit=gs.find(x=>b.test(x.title)); if(hit) return hit; } }
+  return null;
+}
 function goalProg(g){
   const s=cache[0]&&cache[0].summary; if(!s) return null;
   const t=g.title;
@@ -462,6 +548,10 @@ function goalProg(g){
   if(/חלבון/.test(t)) return s.protein/7;
   if(/ליטר מים/.test(t)) return s.water/5;
   if(/צעדים/.test(t)) return s.steps/7;
+  if(g.area==='משפחה'){
+    const fg=familyGoalMatch(t);
+    if(fg&&fg.auto!==false&&fg.annualTarget) return fg.yearCurrent/fg.annualTarget;
+  }
   if(g.targetNum&&g.current!=null) return g.current/g.targetNum;
   return null;
 }
@@ -475,7 +565,24 @@ function goalCards(){
   }).join('');
 }
 function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards() }
-function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards() }
+function renderFamilyGoals(){
+  const box=$('goalsFamily'); if(!box) return;
+  const D=familyData;
+  if(!D){ box.innerHTML=''; return; }
+  const goals=D.goals||[];
+  const upcoming=(D.days||[]).filter(d=>d.date>=D.today && d.events && d.events.length).slice(0,8);
+  const goalHtml=goals.map(g=>{
+    if(g.auto===false) return `<div class="grow"><div class="t"><span>${esc(g.title)}</span><b class="na">—</b></div></div>`;
+    const pc=Math.round(Math.min(1,(g.yearCurrent||0)/(g.annualTarget||1))*100);
+    const meta=g.monthTarget?`החודש ${g.monthCurrent}/${g.monthTarget}`:(g.freq||'');
+    return `<div class="grow"><div class="t"><span>${esc(g.title)}</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div><div class="who">${g.yearCurrent} מתוך ${g.annualTarget} השנה${meta?' · '+esc(meta):''}</div></div>`;
+  }).join('') || '<div class="emptyline">אין מטרות משפחה להצגה</div>';
+  const evHtml=upcoming.length?upcoming.map(d=>`<div class="ag-day"><div><div class="dn">${fmt(d.date)}</div></div><div>${d.events.map(e=>`<div class="ag-ev fam">${e.time?`<span class="tm">${esc(e.time)}</span>`:''}<span class="tt">${esc(e.title)}</span></div>`).join('')}</div></div>`).join('')
+    :`<div class="emptyline">${D.eventsShared===false?'מסד «לו״ז» עדיין לא שותף עם החיבור.':'אין אירועי משפחה קרובים.'}</div>`;
+  box.innerHTML=`<h3>🧡 משפחה</h3><div class="goals page-goals"><article class="gcard g-fam"><h4>מטרות המשפחה</h4><div class="glist">${goalHtml}</div><a class="home-link" href="?v=family" data-go="family">ליומן המשפחה</a></article><article class="gcard g-fam"><h4>אירועים קרובים</h4><div class="fam-up">${evHtml}</div></article></div>`;
+}
+function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards(); renderFamilyGoals(); }
+async function loadFamily(){ try{ familyData=await api('/api/family'); renderGoalStrip(); if(view==='goals') renderGoalsFull(); }catch(e){ familyData={goals:[],days:[],eventsShared:false,today:(cache[0]&&cache[0].today)||''}; if(view==='goals') renderFamilyGoals(); } }
 async function loadGoals(){ try{ if(!goalsData) goalsData=await api('/api/goals'); renderGoalStrip(); renderGoalsFull(); if(view==='goals') showErr(''); }catch(e){ if(view==='goals') showErr('לא הצלחנו לטעון את המטרות: '+e.message); } }
 
 /* ---------- week ---------- */
@@ -577,13 +684,97 @@ $('habitsBody').addEventListener('submit',async ev=>{
   try{ await api('/api/body',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weight:v,waist:ws})}); await loadBody(true); toast('נשמר') }
   catch(err){ toast('השמירה נכשלה: '+err.message) }
 });
-$('habitsBody').addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(a){ev.preventDefault();show(a.dataset.go)} });
+document.addEventListener('click',ev=>{ const a=ev.target.closest('[data-go]'); if(a){ev.preventDefault();show(a.dataset.go)} });
 
 /* ---------- weight / body measurements «מדדי גוף» ---------- */
 let bodyData=null;
 function fmtNum(n){return n==null?'—':(Math.round(n*10)/10).toString()}
+function renderMeasHome(){
+  const el=$('measBody'); if(!el) return;
+  if(!bodyData){ el.innerHTML='<div class="emptyline">טוען…</div>'; return; }
+  if(bodyData.failed || bodyData.shared===false){
+    el.innerHTML=`<div class="note">${bodyData.shared===false?'מסד «מדדי גוף» עדיין לא שותף עם החיבור Dashboard. אחרי השיתוף יופיעו כאן המשקל והיקף המותניים.':'אין כרגע נתוני מדידות.'}</div><a class="home-link" href="?v=weight" data-go="weight">לדף המשקל</a>`;
+    return;
+  }
+  const es=(bodyData.entries||[]).filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const lastW=[...es].reverse().find(e=>e.weight!=null);
+  const lastWa=[...es].reverse().find(e=>e.waist!=null);
+  const cell=(k,e,key,unit)=>`<div class="m"><div class="k">${k}</div><div class="v">${e?fmtNum(e[key]):'—'} <small>${unit}</small></div><div class="d">${e?fmt(e.date):'טרם נמדד'}</div></div>`;
+  el.innerHTML=`<div class="meas-mini">${cell('משקל',lastW,'weight','ק״ג')}${cell('היקף מותניים',lastWa,'waist','ס״מ')}</div><a class="home-link" href="?v=weight" data-go="weight">לשקילה ולמדדי הגוף</a>`;
+}
+function recClass(n){ if(n==null) return ''; return n>=67?'rec-hi':n>=34?'rec-mid':'rec-lo'; }
+function heWorkout(s){
+  return String(s||'')
+    .replace(/powerlifting/gi,'אימון כוח')
+    .replace(/yoga/gi,'יוגה')
+    .replace(/sauna/gi,'סאונה')
+    .replace(/activity/gi,'פעילות')
+    .replace(/\((\d+)\s*m\)/gi,'($1 דק׳)');
+}
+function renderWhoopHome(){
+  const sum=$('whoopSum'), home=$('whoopHome');
+  if(!whoopData){
+    if(sum) sum.innerHTML='';
+    if(home) home.innerHTML='<div class="emptyline">טוען…</div>';
+    return;
+  }
+  const L=whoopData.latest;
+  const miss=whoopData.shared===false || whoopData.reason==='error' || !L;
+  const note=whoopData.shared===false?'מסד «מדדי Whoop» עדיין לא שותף עם החיבור Dashboard.':(whoopData.error||(!L?'אין עדיין מדדי Whoop להצגה.':''));
+  if(sum){
+    sum.innerHTML=miss
+      ? `<article class="metric"><div><div class="k">התאוששות</div><div class="v">—</div></div></article><article class="metric"><div><div class="k">שינה נטו</div><div class="v">—</div></div></article><article class="metric"><div><div class="k">מאמץ יומי</div><div class="v">—</div></div></article>`
+      : `<article class="metric"><div><div class="k">התאוששות</div><div class="v ${recClass(L.recovery)}" dir="ltr">${fmtNum(L.recovery)}<small>%</small></div></div></article>`+
+        `<article class="metric"><div><div class="k">שינה נטו</div><div class="v" dir="ltr">${fmtNum(L.sleep)} <small>שעות</small></div></div></article>`+
+        `<article class="metric"><div><div class="k">מאמץ יומי</div><div class="v" dir="ltr">${fmtNum(L.strain)}</div></div></article>`;
+  }
+  if(home){
+    home.innerHTML=miss?`<div class="note">${note}</div><a class="home-link" href="?v=whoop" data-go="whoop">למדדי Whoop</a>`
+      : `<div class="meas-mini"><div class="m"><div class="k">התאוששות</div><div class="v ${recClass(L.recovery)}">${fmtNum(L.recovery)}%</div><div class="d">${fmt(L.date)}</div></div><div class="m"><div class="k">שינה</div><div class="v">${fmtNum(L.sleep)}</div><div class="d">שעות נטו</div></div><div class="m"><div class="k">מאמץ</div><div class="v">${fmtNum(L.strain)}</div><div class="d">מאמץ</div></div></div><a class="home-link" href="?v=whoop" data-go="whoop">לכל מדדי Whoop</a>`;
+  }
+}
+function renderWhoopFull(){
+  const note=$('whoopNote'), stats=$('whoopStats'), table=$('whoopTable'), cards=$('whoopCards');
+  if(!note) return;
+  if(!whoopData){ stats.innerHTML=''; table.innerHTML='<div class="emptyline">טוען…</div>'; cards.innerHTML=''; return; }
+  const miss=whoopData.shared===false || whoopData.reason==='error';
+  note.classList.toggle('hide', !miss && (whoopData.entries||[]).length);
+  note.textContent=whoopData.shared===false?'מסד «מדדי Whoop» עדיין לא שותף עם החיבור Dashboard. אחרי השיתוף יופיעו כאן ההתאוששות, השינה והמאמץ.':(whoopData.error||(!(whoopData.entries||[]).length?'אין עדיין מדדי Whoop להצגה.':''));
+  const L=whoopData.latest;
+  stats.innerHTML=L?`<div class="wt-stat"><div class="k">התאוששות אחרונה</div><div class="v ${recClass(L.recovery)}">${fmtNum(L.recovery)} <small>%</small></div></div><div class="wt-stat"><div class="k">שינה נטו</div><div class="v">${fmtNum(L.sleep)} <small>שעות</small></div></div><div class="wt-stat"><div class="k">מאמץ יומי</div><div class="v">${fmtNum(L.strain)}</div></div><div class="wt-stat"><div class="k">HRV</div><div class="v">${fmtNum(L.hrv)} <small>ms</small></div></div>`:'';
+  const rows=whoopData.entries||[];
+  table.innerHTML=miss?'':(rows.length?`<table class="whoop-table"><thead><tr><th>תאריך</th><th class="n">התאוששות</th><th class="n">שינה</th><th>הירדמות</th><th class="n">יעילות</th><th class="n">מאמץ</th><th class="n">דופק מנוחה</th><th class="n">HRV</th><th>אימונים</th></tr></thead><tbody>`+
+    rows.map(e=>`<tr><td>${fmt(e.date)}.${e.date.slice(0,4)}</td><td class="n ${recClass(e.recovery)}">${fmtNum(e.recovery)}${e.recovery!=null?'%':''}</td><td class="n">${fmtNum(e.sleep)}</td><td dir="ltr">${esc(e.bedtime||'—')}</td><td class="n">${fmtNum(e.efficiency)}${e.efficiency!=null?'%':''}</td><td class="n">${fmtNum(e.strain)}</td><td class="n">${fmtNum(e.rhr)}</td><td class="n">${fmtNum(e.hrv)}</td><td>${esc(heWorkout(e.workouts)||'—')}${e.sauna?' · סאונה':''}${e.strength?' · כוח':''}</td></tr>`).join('')+`</tbody></table>`
+    :`<div class="emptyline" style="padding:12px 14px">${note.textContent||'אין עדיין מדדי Whoop להצגה.'}</div>`);
+  cards.innerHTML=rows.map(e=>`<article class="whoop-card"><div class="hd"><span>${fmt(e.date)}.${e.date.slice(0,4)}</span><span class="${recClass(e.recovery)}">התאוששות ${fmtNum(e.recovery)}%</span></div><div class="grid"><div><span>שינה</span> ${fmtNum(e.sleep)} שע׳</div><div><span>הירדמות</span> <b dir="ltr">${esc(e.bedtime||'—')}</b></div><div><span>יעילות</span> ${fmtNum(e.efficiency)}%</div><div><span>מאמץ</span> ${fmtNum(e.strain)}</div><div><span>דופק מנוחה</span> ${fmtNum(e.rhr)}</div><div><span>HRV</span> ${fmtNum(e.hrv)}</div></div>${e.workouts||e.sauna||e.strength?`<div style="margin-top:6px;font-size:13px;font-weight:600">${esc(heWorkout(e.workouts)||'')}${e.sauna?' · סאונה':''}${e.strength?' · אימון כוח':''}</div>`:''}</article>`).join('');
+}
+function agendaHtml(week){
+  if(!week||!week.days) return '<div class="emptyline">אין נתוני לו״ז</div>';
+  return week.days.map(d=>{
+    const evs=d.events||[];
+    return `<div class="ag-day ${d.isToday?'today':''} ${d.isPast?'past':''}"><div><div class="dn">${d.name}</div><div class="dd">${fmt(d.date)}</div></div><div>${evs.length?evs.map(e=>`<div class="ag-ev ${e.area==='משפחה'?'fam':''}">${e.time?`<span class="tm">${esc(e.time)}</span>`:''}<span class="tt">${esc(e.title)}</span></div>`).join(''):'<div class="emptyline" style="padding:2px 0;text-align:start">—</div>'}</div></div>`;
+  }).join('');
+}
+function renderAgendas(){
+  const a=$('weekAgenda'), b=$('nextAgenda'); if(!a||!b) return;
+  if(!homeDraft){ a.innerHTML=b.innerHTML='<div class="emptyline">טוען…</div>'; return; }
+  const note=homeDraft.eventsShared===false?'<div class="note">מסד «לו״ז» עדיין לא שותף עם החיבור.</div>':'';
+  a.innerHTML=note+agendaHtml(homeDraft.week);
+  b.innerHTML=note+agendaHtml(homeDraft.nextWeek);
+}
+async function loadWhoop(){ try{ whoopData=await api('/api/whoop'); }catch(e){ whoopData={entries:[],latest:null,shared:e.code==='not_shared'?false:true,reason:e.code==='not_shared'?'not_shared':'error',error:'לא הצלחנו לטעון את מדדי Whoop כרגע.'}; } renderWhoopHome(); if(view==='whoop') renderWhoopFull(); }
+async function loadHomeDraft(){ try{ homeDraft=await api('/api/home-draft'); renderAgendas(); }catch(e){ homeDraft={week:{days:[]},nextWeek:{days:[]},eventsShared:false}; renderAgendas(); } }
+
 function renderBody(){
   const D=bodyData; if(!D) return;
+  const note=$('wtNote');
+  if(note){
+    const unshared=D.shared===false;
+    note.classList.toggle('hide', !unshared && !D.failed);
+    note.innerHTML=unshared?'מסד «מדדי גוף» עדיין לא שותף עם החיבור Dashboard. אחרי השיתוף אפשר יהיה לרשום כאן משקל והיקף מותניים, ולראות את המגמה.':(D.failed?'לא הצלחנו לטעון את מדדי הגוף כרגע. אפשר לנסות שוב בעוד רגע.':'');
+    $('wtForm').classList.toggle('off', !!(unshared||D.failed));
+    $('wtForm').querySelectorAll('input,textarea,button').forEach(el=>{ el.disabled=!!(unshared||D.failed); });
+  }
   const es=[...(D.entries||[])].filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date));
   $('wtDate').textContent=heDate(D.today);
   const t=es.find(e=>e.date===D.today);
@@ -627,12 +818,13 @@ function renderBody(){
   }
   const rows=[...es].reverse().map(e=>`<tr><td class="${e.date===D.today?'today':''}">${fmt(e.date)}.${e.date.slice(0,4)}${e.date===D.today?' · היום':''}</td><td class="n">${fmtNum(e.weight)}</td><td class="n">${fmtNum(e.waist)}</td><td>${esc(e.notes||'')}</td></tr>`).join('');
   $('wtList').innerHTML=rows?`<table class="wt-table"><thead><tr><th>תאריך</th><th class="n">משקל (ק״ג)</th><th class="n">מותניים (ס״מ)</th><th>הערות</th></tr></thead><tbody>${rows}</tbody></table>`
-    :`<div class="emptyline" style="padding:12px 14px">${D.shared===false?'מסד «מדדי גוף» עדיין לא שותף עם החיבור.':'אין עדיין מדידות.'}</div>`;
+    :`<div class="emptyline" style="padding:12px 14px">${D.shared===false?'אין עדיין מדידות להצגה.':'אין עדיין מדידות.'}</div>`;
+  renderMeasHome();
 }
 async function loadBody(quiet){
   try{ bodyData=await api('/api/body'); renderBody(); if(view==='weight') showErr(''); }
-  catch(e){ bodyData={today:(cache[0]&&cache[0].today)||new Date().toISOString().slice(0,10),entries:[],failed:true,shared:e.code==='not_shared'?false:undefined}; renderBody(); if(!quiet&&view==='weight') showErr('לא הצלחנו לטעון את מדדי הגוף: '+e.message) }
-  if(view==='today') renderToday();
+  catch(e){ bodyData={today:(cache[0]&&cache[0].today)||new Date().toISOString().slice(0,10),entries:[],failed:true,shared:e.code==='not_shared'?false:undefined}; renderBody(); if(!quiet&&view==='weight') showErr('') }
+  if(view==='today'){ renderToday(); renderMeasHome(); }
 }
 $('wtForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -658,13 +850,13 @@ function show(v){
   view=v;
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals()} if(v==='family')famLoad(); if(v==='weight')loadBody();
+  if(v==='today') init(); if(v==='week') renderWeek(); if(v==='month') renderMonth(); if(v==='goals'){loadGoals();loadFamily()} if(v==='family')famLoad(); if(v==='weight')loadBody(); if(v==='whoop'){loadWhoop();renderWhoopFull()}
   window.scrollTo(0,0);
 }
 $('side').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)show(b.dataset.v)});
 async function init(){ try{ await getWeek(0,true); showErr(''); renderToday(); }catch(e){ showErr('לא הצלחנו לטעון את הנתונים: '+e.message) } }
-{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family','weight'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='family')famLoad();if(qv==='weight')loadBody()}}
-init(); loadGoals().then(renderToday); loadToday(); loadWeather(); loadBody(true);
+{const qv=new URLSearchParams(location.search).get('v');if(['week','month','goals','family','weight','whoop'].includes(qv)){view=qv;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.v===qv));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+qv));if(qv==='week')renderWeek();if(qv==='month')renderMonth();if(qv==='goals'){loadGoals();loadFamily()}if(qv==='family')famLoad();if(qv==='weight')loadBody();if(qv==='whoop')loadWhoop()}}
+init(); loadGoals().then(renderToday); loadToday(); loadWeather(); loadBody(true); loadFamily(); loadWhoop(); loadHomeDraft();
 setInterval(()=>{ if(!document.hidden&&(view==='today'||view==='week')){ getWeek(0,true).then(()=>{ if(view==='today')renderToday(); else renderWeek() }).catch(()=>{}) } },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&view==='today'){ init(); loadToday() } });
 </script>

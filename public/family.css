@@ -72,3 +72,41 @@ body.noy .fam-dh .num{font-size:16px}
 body.noy .fam-chip .tm{font-size:10px}
 body.noy .fam-chip .ttl{font-size:11px}
 body.noy .fam-g .t{font-size:12.5px}
+
+.fam-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fam-nav .nav{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--ink)}
+.fam-agenda{display:none;flex-direction:column;gap:0;width:100%}
+.fam-ag-day{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px 4px;border-bottom:1px dashed var(--line);align-items:start}
+.fam-ag-day:last-child{border-bottom:0}
+.fam-ag-day.today{background:var(--teal-faint);border-radius:12px;padding:10px 8px;border-bottom-color:transparent}
+.fam-ag-day.past{opacity:.7}
+.fam-ag-day .dn{font-size:13px;font-weight:700;color:var(--muted)}
+.fam-ag-day .dd{font-size:16px;font-weight:800;direction:ltr;text-align:right}
+.fam-ag-day.today .dn,.fam-ag-day.today .dd{color:var(--teal)}
+.fam-ag-evs{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fam-ag-ev{display:flex;align-items:baseline;gap:8px;background:#EEF3F1;border-inline-start:3px solid var(--teal);border-radius:8px;padding:6px 8px;min-width:0}
+.fam-ag-ev.date{background:#F8EBDD;border-inline-start-color:var(--date)}
+.fam-ag-ev .tm{font-size:12px;font-weight:800;color:var(--teal);direction:ltr;flex:none}
+.fam-ag-ev.date .tm{color:var(--date-ink)}
+.fam-ag-ev .ttl{font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.fam-empty{color:var(--muted);font-size:13px;padding:8px 0}
+
+@media (max-width:900px){
+  .fam-main{grid-template-columns:minmax(0,1fr);height:auto}
+  .fam-hero,.hero.fam-hero{height:88px;border-radius:18px}
+  .fam-hero .greet{top:14px;right:16px}
+  .fam-hero .greet h1{font-size:28px}
+  .fam-hero .wchip{top:auto;bottom:12px;left:12px;font-size:12px;padding:5px 10px}
+  body.noy .page{padding:12px 12px 20px}
+  body.noy .hero.fam-hero{height:96px}
+  body.noy .greet h1{font-size:30px}
+  body.noy .fam-main{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:800px){
+  .fam-cal-grid{display:none}
+  .fam-agenda{display:flex}
+  .fam-cal .body{display:block;padding:8px 10px 6px}
+  .fam-cal-wrap,.fam-cal,.fam-goals-card{min-height:0}
+  .fam-glist{overflow:visible}
+  .fam-chip .ttl{white-space:normal}
+}

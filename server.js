@@ -15,6 +15,7 @@ const GOALS_DS = process.env.GOALS_DS || '42a0a0f3-96d9-81bd-a264-000b03a3c8f6';
 const TASKS_DS = process.env.TASKS_DS || '42b0a0f3-96d9-819e-a001-000b7fb745d2';
 const EVENTS_DS = process.env.EVENTS_DS || '42b0a0f3-96d9-8158-8c0b-000b0f630eb4';
 const BODY_DS = process.env.BODY_DS || '4320a0f3-96d9-81a1-99ce-000b9ac2917f'; // «מדדי גוף»
+const WHOOP_DS = process.env.WHOOP_DS || '43c0a0f3-96d9-8112-89f5-000b3c3bf72c'; // «מדדי Whoop»
 const TZ = 'Asia/Jerusalem';
 const DEMO = !TOKEN;
 
@@ -301,9 +302,16 @@ function mapBody(pg) {
 }
 async function apiBody() {
   const today = todayISO();
-  if (DEMO) return { demo: true, today, entries: [...demoBody].sort((a, b) => a.date.localeCompare(b.date)) };
-  const pages = await queryAll(BODY_DS, { sorts: [{ property: BODY_PROPS.date, direction: 'ascending' }] });
-  return { demo: false, today, entries: pages.map(mapBody).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date)) };
+  if (DEMO) return { demo: true, today, shared: true, entries: [...demoBody].sort((a, b) => a.date.localeCompare(b.date)) };
+  try {
+    const pages = await queryAll(BODY_DS, { sorts: [{ property: BODY_PROPS.date, direction: 'ascending' }] });
+    return { demo: false, today, shared: true, entries: pages.map(mapBody).filter(e => e.date).sort((a, b) => a.date.localeCompare(b.date)) };
+  } catch (e) {
+    if (/object_not_found|Could not find/i.test(e.message)) {
+      return { demo: false, today, shared: false, reason: 'not_shared', entries: [] };
+    }
+    throw e;
+  }
 }
 function numOrNull(v, lo, hi, label) {
   if (v === undefined || v === null || v === '') return undefined; // not provided
@@ -343,6 +351,74 @@ async function apiBodyLog(body) {
     });
   }
   return { ok: true, updated: found.length > 0, entry: mapBody(pg) };
+}
+
+// ---------- Whoop metrics «מדדי Whoop» (read-only) ----------
+const WHOOP_PROPS = {
+  title: 'רשומה', date: 'תאריך', recovery: 'התאוששות (%)', sleep: 'שינה נטו (שעות)',
+  bedtime: 'שעת הירדמות', efficiency: 'יעילות שינה (%)', strain: 'מאמץ יומי (Strain)',
+  rhr: 'דופק מנוחה', hrv: 'HRV (ms)', workouts: 'אימונים', sauna: 'סאונה', strength: 'אימון כוח',
+};
+const demoWhoop = [
+  { date: '2026-12-20', recovery: 43, sleep: 5.37, bedtime: '10:26', efficiency: 60.8, strain: 1.5, rhr: 66, hrv: 41.4, workouts: '', sauna: false, strength: false },
+  { date: '2026-12-19', recovery: 11, sleep: 6.56, bedtime: '01:05', efficiency: 94.8, strain: 5.1, rhr: 84, hrv: 10.3, workouts: '', sauna: false, strength: false },
+  { date: '2026-12-18', recovery: 33, sleep: 6.12, bedtime: '01:10', efficiency: 97.3, strain: 12.5, rhr: 74, hrv: 22.4, workouts: 'yoga (60m), sauna (14m)', sauna: true, strength: false },
+  { date: '2026-12-17', recovery: 50, sleep: 6.65, bedtime: '00:11', efficiency: 96.8, strain: 11.2, rhr: 68, hrv: 29.8, workouts: 'yoga (60m)', sauna: false, strength: false },
+  { date: '2026-12-16', recovery: 16, sleep: 5.78, bedtime: '01:04', efficiency: 94.9, strain: 13.8, rhr: 78, hrv: 17.7, workouts: 'yoga (60m), sauna (15m)', sauna: true, strength: false },
+  { date: '2026-12-15', recovery: 38, sleep: 6.68, bedtime: '23:54', efficiency: 96, strain: 12.9, rhr: 74, hrv: 27.5, workouts: 'yoga (60m), sauna (10m), activity (16m)', sauna: true, strength: false },
+  { date: '2026-12-14', recovery: 41, sleep: 4.83, bedtime: '22:42', efficiency: 96.2, strain: 6.6, rhr: 68, hrv: 33.9, workouts: '', sauna: false, strength: false },
+  { date: '2026-12-13', recovery: 50, sleep: 6.51, bedtime: '23:05', efficiency: 96.2, strain: 2.3, rhr: 64, hrv: 36.7, workouts: '', sauna: false, strength: false },
+  { date: '2026-12-12', recovery: 63, sleep: 6.29, bedtime: '23:53', efficiency: 84, strain: 7.6, rhr: 60, hrv: 48.4, workouts: 'powerlifting (23m)', sauna: false, strength: true },
+  { date: '2026-12-11', recovery: 16, sleep: 5.56, bedtime: '23:58', efficiency: 96.9, strain: 5.6, rhr: 78, hrv: 17.6, workouts: '', sauna: false, strength: false },
+];
+function notionText(x) {
+  if (!x) return '';
+  if (Array.isArray(x.rich_text)) return x.rich_text.map(t => t.plain_text).join('');
+  if (Array.isArray(x.title)) return x.title.map(t => t.plain_text).join('');
+  if (typeof x.plain_text === 'string') return x.plain_text;
+  return '';
+}
+function mapWhoop(pg) {
+  const p = pg.properties || {};
+  const d = p[WHOOP_PROPS.date] && p[WHOOP_PROPS.date].date;
+  const num = name => (p[name] && p[name].number != null ? p[name].number : null);
+  return {
+    id: pg.id,
+    date: d && d.start ? d.start.slice(0, 10) : null,
+    title: notionText(p[WHOOP_PROPS.title]),
+    recovery: num(WHOOP_PROPS.recovery),
+    sleep: num(WHOOP_PROPS.sleep),
+    bedtime: notionText(p[WHOOP_PROPS.bedtime]),
+    efficiency: num(WHOOP_PROPS.efficiency),
+    strain: num(WHOOP_PROPS.strain),
+    rhr: num(WHOOP_PROPS.rhr),
+    hrv: num(WHOOP_PROPS.hrv),
+    workouts: notionText(p[WHOOP_PROPS.workouts]),
+    sauna: !!(p[WHOOP_PROPS.sauna] && p[WHOOP_PROPS.sauna].checkbox),
+    strength: !!(p[WHOOP_PROPS.strength] && p[WHOOP_PROPS.strength].checkbox),
+  };
+}
+function whoopPayload(entries, extra) {
+  const list = entries.filter(e => e.date).sort((a, b) => b.date.localeCompare(a.date));
+  return { today: todayISO(), entries: list, latest: list[0] || null, ...extra };
+}
+async function apiWhoop() {
+  if (DEMO) return whoopPayload(demoWhoop.map((e, i) => ({ id: 'demo-w' + i, title: dmyTitle(e.date), ...e })), { demo: true, shared: true });
+  try {
+    const pages = await queryAll(WHOOP_DS, { sorts: [{ property: WHOOP_PROPS.date, direction: 'descending' }] });
+    return whoopPayload(pages.map(mapWhoop), { demo: false, shared: true });
+  } catch (e) {
+    const notShared = /object_not_found|Could not find/i.test(e.message);
+    console.error('whoop:', e && e.message);
+    return whoopPayload([], {
+      demo: false,
+      shared: notShared ? false : true,
+      reason: notShared ? 'not_shared' : 'error',
+      error: notShared
+        ? 'מסד «מדדי Whoop» עדיין לא שותף עם החיבור Dashboard.'
+        : 'לא הצלחנו לטעון את מדדי Whoop כרגע.',
+    });
+  }
 }
 
 let weatherCache = { at: 0, data: null };
@@ -421,6 +497,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/family' || u.pathname === '/family/') return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/family.html'), 'utf8'), 'text/html; charset=utf-8');
     if (u.pathname === '/api/body' && req.method === 'GET') return send(res, 200, await apiBody());
     if (u.pathname === '/api/body' && req.method === 'POST') return send(res, 200, await apiBodyLog(await readBody(req)));
+    if (u.pathname === '/api/whoop' && req.method === 'GET') return send(res, 200, await apiWhoop());
+    if (u.pathname === '/api/whoop') { const e = new Error('הנתונים לקריאה בלבד'); e.status = 405; throw e; }
     if (u.pathname === '/api/today') return send(res, 200, await apiToday());
     if (u.pathname === '/api/task' && req.method === 'POST') return send(res, 200, await apiTaskAdd(await readBody(req)));
     if (u.pathname === '/api/task/toggle' && req.method === 'POST') return send(res, 200, await apiTaskToggle(await readBody(req)));
@@ -430,7 +508,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, await homeDraft.apiHomeDraft({ DEMO, queryAll, EVENTS_DS, apiWeek, apiGoals, apiBody, apiFamily, todayISO }, wo));
     }
     if (u.pathname === '/home-draft' || u.pathname === '/home-draft/' || ((u.pathname === '/' || u.pathname === '/index.html') && u.searchParams.get('v') === 'home-draft')) {
-      return send(res, 200, fs.readFileSync(path.join(__dirname, 'public/home-draft.html'), 'utf8'), 'text/html; charset=utf-8');
+      res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' });
+      return res.end();
     }
     if (u.pathname === '/' || u.pathname === '/index.html') {
       let html = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
