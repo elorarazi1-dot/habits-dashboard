@@ -1,0 +1,107 @@
+/* Shared family wall calendar */
+.wall{--goal:#3D6B8C;--goal-bg:#E4EEF4;--date:#C98B5B;--date-bg:#F8EBDD;--trip:#2F7D4A;--trip-bg:#E3F0E6;--fam:#1F6F6B;--fam-bg:#E6F1EE;--hol:#8A6A2F;--hol-bg:#F4EBD3;--sch:#6B7A6E;--paper:#FFFBF4;--rule:#E4D4B8}
+.wall-shell{display:flex;flex-direction:column;min-height:0;flex:1;background:linear-gradient(180deg,#FBF6EC 0%,#F3EBDD 100%);border-radius:22px;box-shadow:var(--shadow,0 8px 22px rgba(47,74,58,.07));overflow:hidden;border:1px solid #E7DCC8}
+.wall-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;flex-wrap:wrap;background:linear-gradient(180deg,#2F4A3A,#3A5A46);color:#F6F1E7}
+.wall-top h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;letter-spacing:-.4px;color:#F6F1E7}
+.wall-nav{display:flex;align-items:center;gap:8px}
+.wall-nav .nav,.wall-nav .pill-btn{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#F6F1E7}
+.wall-nav .pill-btn{height:36px;padding:0 14px;border-radius:11px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:14px}
+.wall-sub{font-size:13px;font-weight:600;opacity:.85}
+.wall-legend{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;padding:8px 12px;font-size:12.5px;font-weight:700;color:#5C6B60;background:#F7F0E3;border-bottom:1px solid var(--rule)}
+.wall-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.wall-legend .goal i{background:var(--goal)}
+.wall-legend .holiday i{background:var(--hol)}
+.wall-legend .school i{background:#C4B496}
+.wall-legend .date i{background:var(--date)}
+.wall-legend .trip i{background:var(--trip)}
+.wall-legend .family i{background:var(--fam)}
+.wall-body{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0;min-height:0;flex:1}
+.wall-grid-wrap{padding:10px;min-width:0;min-height:0;display:flex}
+.wall-grid{flex:1;display:flex;flex-direction:column;gap:6px;width:100%;min-height:520px;direction:rtl}
+.wall-heads,.wall-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;direction:rtl}
+.wall-week{flex:1;min-height:92px;position:relative}
+.wall-week-bars{position:absolute;inset-inline:0;top:28px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;pointer-events:none;z-index:1}
+.wall-week-bars .wall-bar{pointer-events:none;margin:0 2px}
+.wall-wd{text-align:center;font-size:13px;font-weight:800;color:#6B7A6E;padding:2px 0 4px}
+.wall-cell{position:relative;border-radius:12px;background:var(--paper);border:1px solid #E8DCC6;padding:6px 6px 5px;display:flex;flex-direction:column;gap:3px;min-width:0;overflow:hidden;cursor:pointer;text-align:start;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.wall-cell:hover{border-color:#C9BFAE}
+.wall-cell.today{border:2px solid #1F6F6B;background:#EAF4F1;box-shadow:0 0 0 3px rgba(31,111,107,.12)}
+.wall-cell.out{opacity:.38;background:transparent;box-shadow:none}
+.wall-cell.shab{background:#F8F1E4}
+.wall-cell.hol{background:#FBF6EA}
+.wall-cell.sch{box-shadow:inset 0 -3px 0 #E4D3B0}
+.wall-hol{font-size:10px;font-weight:700;color:var(--hol);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.wall-sch{font-size:9.5px;font-weight:600;color:var(--sch);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall-cell.sel{outline:2px solid #C98B5B;outline-offset:0}
+.wall-dh{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}
+.wall-dh .num{font-size:18px;font-weight:800;direction:ltr;line-height:1}
+.wall-cell.today .num{color:#1F6F6B}
+.wall-dh .tag{background:#1F6F6B;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px}
+.wall-chip,.wall-bar{display:flex;align-items:center;gap:4px;border-radius:6px;padding:2px 6px;min-width:0;font-size:11.5px;font-weight:700;line-height:1.2}
+.wall-chip .ttl,.wall-bar .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wall-chip .tm{font-size:10px;direction:ltr;flex:none;opacity:.85}
+.wall-chip.goal,.wall-bar.goal{background:var(--goal-bg);color:var(--goal);border-inline-start:3px solid var(--goal)}
+.wall-chip.date,.wall-bar.date{background:var(--date-bg);color:#8A5430;border-inline-start:3px solid var(--date)}
+.wall-chip.trip,.wall-bar.trip{background:var(--trip-bg);color:var(--trip);border-inline-start:3px solid var(--trip)}
+.wall-chip.family,.wall-bar.family{background:var(--fam-bg);color:var(--fam);border-inline-start:3px solid var(--fam)}
+.wall-chip.holiday,.wall-bar.holiday{background:transparent;color:var(--hol);border-inline-start:0;padding:0 2px;font-weight:700}
+.wall-chip.school,.wall-bar.school{display:none}
+.wall-bar{border-radius:0;margin-inline:-6px;padding-inline:8px}
+.wall-bar.start{border-start-start-radius:6px;border-end-start-radius:6px;margin-inline-start:0}
+.wall-bar.end{border-start-end-radius:6px;border-end-end-radius:6px;margin-inline-end:0}
+.wall-more{font-size:11px;font-weight:800;color:#1F6F6B;padding:0 4px}
+.wall-dots{display:none;gap:3px;flex-wrap:wrap;margin-top:auto}
+.wall-dots i{width:7px;height:7px;border-radius:50%;display:block}
+.wall-dots i.goal{background:var(--goal)}
+.wall-dots i.date{background:var(--date)}
+.wall-dots i.trip{background:var(--trip)}
+.wall-dots i.family{background:var(--fam)}
+.wall-dots i.holiday{background:var(--hol)}
+.wall-dots i.school{background:#C4B496}
+.wall-side{border-inline-start:1px solid var(--rule);background:#FFFDF8;padding:12px 14px;overflow:auto;min-height:0}
+.wall-side h3{font-size:16px;margin-bottom:8px}
+.wall-side .when{font-size:13px;font-weight:700;color:#6B7A6E;margin-bottom:10px}
+.wall-side .empty{color:#6B7A6E;font-size:13.5px;padding:8px 0}
+.wall-side .item{display:flex;flex-direction:column;gap:2px;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.wall-side .item .k{font-size:11px;font-weight:800}
+.wall-side .item .t{font-size:14px;font-weight:700}
+.wall-side .item.goal{background:var(--goal-bg);color:var(--goal)}
+.wall-side .item.date{background:var(--date-bg);color:#8A5430}
+.wall-side .item.trip{background:var(--trip-bg);color:var(--trip)}
+.wall-side .item.family{background:var(--fam-bg);color:var(--fam)}
+.wall-side .item.holiday{background:var(--hol-bg);color:var(--hol)}
+.wall-side .item.school{background:#F3EEE3;color:#5C6B60}
+#v-month.on{display:flex;flex-direction:column;min-height:calc(100vh - 92px)}
+#v-month .wall-root,#v-month .wall-shell{flex:1;min-height:calc(100vh - 110px);display:flex;flex-direction:column}
+@media (max-width:980px){
+  .wall-body{grid-template-columns:minmax(0,1fr)}
+  .wall-side{border-inline-start:0;border-top:1px solid var(--rule);max-height:240px}
+  .wall-grid{min-height:460px}
+}
+/* kitchen tablet / kiosk */
+body.display{background:#EFE6D4}
+body.display .page{max-width:none;padding:10px 14px 12px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body.display .fam-back,body.display .fam-hero,body.display .fam-goals-card,body.display .fam-up-card{display:none}
+body.display .fam-main{display:block;margin:0;height:100%;min-height:0}
+body.display .fam-cal-wrap{height:100%}
+body.display #fam,body.display .fam-root,body.display .wall-root,body.display .fam-cal-wrap{flex:1;min-height:0;height:100%;display:flex;flex-direction:column}
+body.display .wall-shell{height:100%;min-height:0;border-radius:16px;flex:1}
+body.display .wall-top h2{font-size:clamp(32px,4.2vw,52px)}
+body.display .wall-grid{min-height:0;height:100%;flex:1}
+body.display .wall-week{min-height:0}
+body.display .wall-dh .num{font-size:26px}
+body.display .wall-chip,body.display .wall-bar{font-size:15px;padding:4px 8px}
+body.display .wall-hol{font-size:13px}
+body.display .wall-wd{font-size:16px}
+body.display .wall-body{grid-template-columns:minmax(0,1fr) 300px}
+body.display .wall-nav .nav,body.display .wall-nav .pill-btn{height:44px;font-size:16px}
+@media (max-width:700px){
+  .wall-top{padding:12px}
+  .wall-top h2{font-size:24px}
+  .wall-grid{gap:3px;min-height:420px;grid-template-rows:auto repeat(var(--weeks,5),minmax(64px,1fr))}
+  .wall-cell{padding:4px 3px;border-radius:8px}
+  .wall-dh .num{font-size:13px}
+  .wall-chip,.wall-bar,.wall-more{display:none}
+  .wall-dots{display:flex}
+  .wall-wd{font-size:11px}
+}

@@ -7,6 +7,7 @@ try { dns.setDefaultResultOrder('ipv4first'); } catch {}
 const demoSnapshot = require('./demo-data');
 const family = require('./family');
 const homeDraft = require('./home-draft');
+const calendar = require('./calendar');
 
 const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.NOTION_TOKEN || '';
@@ -52,28 +53,56 @@ function dow(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); } // 0=Sund
 function weekStart(iso) { return addDays(iso, -dow(iso)); }
 const HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
-// ---------- Notion ----------
+// ---------- Notion (serialized + short cache to avoid 429s) ----------
+const notionCache = new Map();
+const NOTION_TTL_MS = 45 * 1000;
+let notionChain = Promise.resolve();
+function cacheGet(key) {
+  const hit = notionCache.get(key);
+  if (hit && Date.now() - hit.at < NOTION_TTL_MS) return hit.data;
+  return null;
+}
+function cacheSet(key, data) { notionCache.set(key, { at: Date.now(), data }); }
+function bustNotionCache() { notionCache.clear(); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function notion(method, url, body) {
-  const r = await fetch('https://api.notion.com' + url, {
-    method,
-    headers: {
-      Authorization: 'Bearer ' + TOKEN,
-      'Notion-Version': '2025-09-03',
-      'Content-Type': 'application/json',
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const j = await r.json();
-  if (!r.ok) { const e = new Error(j.message || 'Notion error'); e.status = r.status; throw e; }
-  return j;
+  const run = async () => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const r = await fetch('https://api.notion.com' + url, {
+        method,
+        headers: {
+          Authorization: 'Bearer ' + TOKEN,
+          'Notion-Version': '2025-09-03',
+          'Content-Type': 'application/json',
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) {
+        const wait = Math.min(8000, 400 * Math.pow(2, attempt));
+        await sleep(wait);
+        continue;
+      }
+      if (!r.ok) { const e = new Error(j.message || 'Notion error'); e.status = r.status; throw e; }
+      return j;
+    }
+    const e = new Error('You have been rate limited'); e.status = 429; throw e;
+  };
+  const pending = notionChain.then(run, run);
+  notionChain = pending.catch(() => {});
+  return pending;
 }
 async function queryAll(ds, body) {
+  const key = 'q:' + ds + ':' + JSON.stringify(body || {});
+  const cached = cacheGet(key);
+  if (cached) return cached;
   let out = [], cursor;
   do {
     const j = await notion('POST', `/v1/data_sources/${ds}/query`, { ...body, page_size: 100, start_cursor: cursor });
     out = out.concat(j.results);
     cursor = j.has_more ? j.next_cursor : undefined;
   } while (cursor);
+  cacheSet(key, out);
   return out;
 }
 function fileUrl(f) {
@@ -136,17 +165,87 @@ async function apiWeek(offset) {
   }
   return out;
 }
+function localDateParts(iso) {
+  if (!iso) return { date: null, time: '' };
+  if (iso.length <= 10) return { date: iso.slice(0, 10), time: '' };
+  const d = new Date(iso);
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  return { date, time };
+}
+function mapScheduleEvent(pg) {
+  const d = pg.properties['מועד'] && pg.properties['מועד'].date;
+  if (!d || !d.start) return null;
+  const s = localDateParts(d.start);
+  const e = d.end ? localDateParts(d.end) : null;
+  const area = pg.properties['תחום'] && pg.properties['תחום'].select ? pg.properties['תחום'].select.name : null;
+  const title = (pg.properties['אירוע'].title || []).map(t => t.plain_text).join('').trim();
+  if (!title || !s.date) return null;
+  return {
+    id: pg.id,
+    date: s.date,
+    endDate: e && e.date && e.date !== s.date ? e.date : null,
+    time: s.time,
+    title,
+    area,
+  };
+}
+async function loadFamilyEvents() {
+  if (DEMO) {
+    return {
+      eventsShared: true,
+      events: JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-family.json'), 'utf8'))
+        .map((e, i) => ({ id: 'demo-e' + i, date: e.date, endDate: e.endDate || null, time: e.time || '', title: e.title, area: 'משפחה' })),
+    };
+  }
+  let eventsShared = true;
+  const pages = await queryAll(EVENTS_DS, { filter: { property: 'תחום', select: { equals: 'משפחה' } } })
+    .catch(e => { if (/object_not_found|Could not find/i.test(e.message)) { eventsShared = false; return []; } throw e; });
+  const events = pages.filter(pg => {
+    const a = pg.properties['תחום'];
+    return a && a.select && a.select.name === 'משפחה';
+  }).map(mapScheduleEvent).filter(Boolean);
+  return { events, eventsShared };
+}
+function parseGoalDate(p) {
+  const d = p['תאריך יעד'] && p['תאריך יעד'].date;
+  return d && d.start ? d.start.slice(0, 10) : null;
+}
+function sortGoals(goals) {
+  const areaRank = { 'משפחה': 1, 'בריאות': 2, 'הכנסה': 3, 'התפתחות': 4 };
+  return [...goals].sort((a, b) => {
+    const ar = (areaRank[a.area] || 9) - (areaRank[b.area] || 9);
+    if (ar) return ar;
+    const ao = a.order, bo = b.order;
+    if (ao != null && bo != null && ao !== bo) return ao - bo;
+    if (ao != null && bo == null) {
+      // Place unordered FL!P items just after the numbered FL!P close goal.
+      if (/FL!P/.test(b.title) && ao <= 305) return -1;
+      if (/FL!P/.test(b.title) && ao > 305) return 1;
+      return -1;
+    }
+    if (ao == null && bo != null) {
+      if (/FL!P/.test(a.title) && bo <= 305) return 1;
+      if (/FL!P/.test(a.title) && bo > 305) return -1;
+      return 1;
+    }
+    const ad = a.targetDate || '9999', bd = b.targetDate || '9999';
+    if (ad !== bd) return ad.localeCompare(bd);
+    return String(a.title).localeCompare(String(b.title), 'he');
+  });
+}
 async function apiMonth(ym) {
   const today = todayISO();
-  const [y, m] = (ym || today.slice(0, 7)).split('-').map(Number);
-  const first = `${y}-${String(m).padStart(2, '0')}-01`;
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const end = `${y}-${String(m).padStart(2, '0')}-${String(last).padStart(2, '0')}`;
-  const days = (await getDays(first, end)).map(d => ({ date: d.date, id: d.id, checks: d.checks }));
-  return { first, end, lead: dow(first), today, days, demo: DEMO };
+  if (ym && !/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) ym = undefined;
+  const [{ events, eventsShared }, goalsPayload] = await Promise.all([
+    loadFamilyEvents(),
+    apiGoals().catch(() => ({ goals: [] })),
+  ]);
+  const month = calendar.buildMonth({ events, goals: goalsPayload.goals || [], today, ym });
+  return { ...month, demo: DEMO, eventsShared };
 }
 async function apiGoals() {
-  if (DEMO) return { demo: true, source: 'default', goals: DEMO_GOALS };
+  if (DEMO) return { demo: true, source: 'default', goals: sortGoals(DEMO_GOALS) };
   const pages = await queryAll(GOALS_DS, { sorts: [{ property: 'סדר', direction: 'ascending' }] });
   const goals = pages.map(pg => {
     const p = pg.properties;
@@ -157,14 +256,16 @@ async function apiGoals() {
       sub: p['תת-תחום'].select && p['תת-תחום'].select.name,
       status: p['סטטוס'].select && p['סטטוס'].select.name,
       target: txt(p['יעד']),
-      targetNum: p['יעד מספרי'].number,
-      current: p['ערך נוכחי'].number,
-      order: p['סדר'].number,
+      targetNum: p['יעד מספרי'] ? p['יעד מספרי'].number : null,
+      current: p['ערך נוכחי'] ? p['ערך נוכחי'].number : null,
+      order: p['סדר'] ? p['סדר'].number : null,
+      targetDate: parseGoalDate(p),
     };
   });
+  const sorted = sortGoals(goals);
   // the canonical measurable list is the full one; use Notion only if it is at least as complete
-  if (goals.length < DEMO_GOALS.length) return { demo: false, source: 'default', goals: DEMO_GOALS, notionCount: goals.length };
-  return { demo: false, source: 'notion', goals };
+  if (sorted.length < DEMO_GOALS.length) return { demo: false, source: 'default', goals: sortGoals(DEMO_GOALS), notionCount: sorted.length };
+  return { demo: false, source: 'notion', goals: sorted };
 }
 async function apiToggle(body) {
   const { id, key, value, date } = body;
@@ -187,6 +288,7 @@ async function apiToggle(body) {
   const start = page.properties[DATE_PROP] && page.properties[DATE_PROP].date && page.properties[DATE_PROP].date.start;
   if (!start || start.slice(0, 10) !== today) { const e = new Error('אפשר לעדכן רק את ההרגלים של היום'); e.status = 403; throw e; }
   await notion('PATCH', `/v1/pages/${id}`, { properties: { [PROPS[key]]: { checkbox: value } } });
+  bustNotionCache();
   return { ok: true };
 }
 
@@ -210,7 +312,7 @@ function hhmm(startStr) {
 }
 async function apiToday() {
   const today = todayISO();
-  if (DEMO) return { demo: true, today, tasks: demoTasks.map(({ carriedDaysAgo, ...t }) => carriedDaysAgo ? { ...t, carriedFrom: addDays(today, -carriedDaysAgo) } : t), events: demoEvents };
+  if (DEMO) return { demo: true, today, tasks: demoTasks.map(({ carriedDaysAgo, ...t }) => carriedDaysAgo ? { ...t, carriedFrom: addDays(today, -carriedDaysAgo) } : t), events: demoEvents, nextEvent: null };
   const [tp, ep] = await Promise.all([
     // today's tasks + open (unchecked) tasks from earlier days ("carried over")
     queryAll(TASKS_DS, { filter: { or: [
@@ -235,7 +337,18 @@ async function apiToday() {
     const d = pg.properties['מועד'].date;
     return { id: pg.id, title: (pg.properties['אירוע'].title || []).map(t => t.plain_text).join(''), time: hhmm(d && d.start), start: d && d.start };
   }).filter(e => e.title).sort((a, b) => String(a.start).localeCompare(String(b.start)));
-  return { demo: false, today, tasks, events, tasksShared: tp !== null, eventsShared: ep !== null };
+  let nextEvent = null;
+  if (!events.length && ep !== null) {
+    const upcoming = await queryAll(EVENTS_DS, {
+      filter: { property: 'מועד', date: { on_or_after: today } },
+      sorts: [{ property: 'מועד', direction: 'ascending' }],
+    }).catch(() => []);
+    const mapped = upcoming.map(mapScheduleEvent).filter(Boolean)
+      .filter(e => e.date > today || (e.date === today && e.time))
+      .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    nextEvent = mapped[0] || null;
+  }
+  return { demo: false, today, tasks, events, nextEvent, tasksShared: tp !== null, eventsShared: ep !== null };
 }
 async function apiTaskAdd(body) {
   const title = String(body.title || '').trim().slice(0, 200);
@@ -245,6 +358,7 @@ async function apiTaskAdd(body) {
     parent: { type: 'data_source_id', data_source_id: TASKS_DS },
     properties: { 'משימה': { title: [{ text: { content: title } }] }, 'תאריך': { date: { start: todayISO() } } },
   });
+  bustNotionCache();
   return { id: pg.id, title, done: false };
 }
 async function apiTaskToggle(body) {
@@ -253,6 +367,7 @@ async function apiTaskToggle(body) {
   if (DEMO) { const t = demoTasks.find(x => x.id === id); if (t) t.done = value; return { ok: true, demo: true }; }
   if (!/^[0-9a-f-]{32,36}$/i.test(id || '')) { const e = new Error('bad id'); e.status = 400; throw e; }
   await notion('PATCH', `/v1/pages/${id}`, { properties: { 'בוצע': { checkbox: value } } });
+  bustNotionCache();
   return { ok: true };
 }
 
@@ -260,27 +375,9 @@ async function apiTaskToggle(body) {
 async function apiFamily(ym) {
   const today = todayISO();
   if (ym && !/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) ym = undefined;
-  let events, eventsShared = true;
-  if (DEMO) {
-    events = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-family.json'), 'utf8'))
-      .map(e => ({ date: e.date, endDate: e.endDate || null, time: e.time || '', title: e.title }));
-  } else {
-    const pages = await queryAll(EVENTS_DS, { filter: { property: 'תחום', select: { equals: 'משפחה' } } })
-      .catch(e => { if (/object_not_found|Could not find/i.test(e.message)) { eventsShared = false; return []; } throw e; });
-    events = pages.filter(pg => {
-      const a = pg.properties['תחום'];
-      return a && a.select && a.select.name === 'משפחה'; // defensive: family only, never agent items
-    }).map(pg => {
-      const d = pg.properties['מועד'].date;
-      if (!d || !d.start) return null;
-      return {
-        date: d.start.slice(0, 10),
-        endDate: d.end ? d.end.slice(0, 10) : null,
-        time: hhmm(d.start),
-        title: (pg.properties['אירוע'].title || []).map(t => t.plain_text).join('').trim(),
-      };
-    }).filter(e => e && e.title);
-  }
+  const loaded = await loadFamilyEvents();
+  const events = loaded.events;
+  const eventsShared = loaded.eventsShared;
   let goals = family.DEFAULT_FAMILY_GOALS;
   if (!DEMO) {
     try {
@@ -350,6 +447,7 @@ async function apiBodyLog(body) {
       properties: { [BODY_PROPS.title]: { title: [{ text: { content: dmyTitle(date) } }] }, [BODY_PROPS.date]: { date: { start: date } }, ...props },
     });
   }
+  bustNotionCache();
   return { ok: true, updated: found.length > 0, entry: mapBody(pg) };
 }
 
@@ -490,7 +588,7 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') return send(res, 200, 'ok', 'text/plain');
     if (u.pathname === '/api/week') return send(res, 200, await apiWeek(parseInt(u.searchParams.get('offset') || '0', 10) || 0));
-    if (u.pathname === '/api/month') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
+    if (u.pathname === '/api/month' || u.pathname === '/api/calendar') return send(res, 200, await apiMonth(u.searchParams.get('ym')));
     if (u.pathname === '/api/weather') return send(res, 200, await apiWeather().catch(() => ({ temp: null, code: null })));
     if (u.pathname === '/api/goals') return send(res, 200, await apiGoals());
     if (u.pathname === '/api/family') return send(res, 200, await apiFamily(u.searchParams.get('ym')));

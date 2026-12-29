@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/family.css">
+<link rel="stylesheet" href="/wall-cal.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -277,7 +278,6 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
   .whoop-sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .whoop-table{display:none}
   .whoop-cards{display:flex}
-  #v-family .fam-cal-grid{display:none}
   #v-family .fam-main{min-height:0}
 }
 </style>
@@ -306,7 +306,6 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
       <div class="greet"><h1 id="greet">שלום, אלאור</h1><p id="hdate"></p></div>
     </div>
     <section class="metrics" id="kpis"></section>
-    <section class="whoop-sum" id="whoopSum"></section>
     <section class="mid">
       <article class="card"><h3>ההרגלים של היום</h3><div class="body" id="habitsBody"></div></article>
       <article class="card"><h3>השבוע שלי</h3><div class="body" id="wgrid"></div></article>
@@ -339,22 +338,13 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
     <div class="days" id="days"></div>
   </section>
 
-  <!-- MONTH -->
-  <section class="view" id="v-month">
-    <div class="top">
-      <h2>החודש</h2>
-      <button class="nav" id="mPrev" aria-label="החודש הקודם">›</button>
-      <span class="range" id="mRange"></span>
-      <button class="nav" id="mNext" aria-label="החודש הבא">‹</button>
-    </div>
-    <div class="card month"><div class="mgrid" id="mgrid"></div></div>
-  </section>
+  <!-- MONTH: family wall calendar -->
+  <section class="view" id="v-month"></section>
 
   <!-- GOALS -->
   <section class="view" id="v-goals">
     <div class="top"><h2>המטרות שלי</h2></div>
     <div class="goals page-goals" id="goalsFull"></div>
-    <section class="fam-sec" id="goalsFamily"></section>
   </section>
 
   <!-- FAMILY (read-only) -->
@@ -395,6 +385,7 @@ table.wg{width:100%;border-collapse:collapse;font-size:12.5px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/wall-cal.js"></script>
 <script src="/family-render.js"></script>
 <script>
 window.__WEATHER=null;
@@ -409,7 +400,7 @@ const WD_LONG=['יום ראשון','יום שני','יום שלישי','יום �
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const WCODE=[[[0],'שמיים בהירים'],[[1],'בהיר ברובו'],[[2],'מעונן חלקית'],[[3],'מעונן'],[[45,48],'ערפל'],[[51,53,55,56,57],'טפטוף'],[[61,63,65],'גשם'],[[66,67],'גשם קפוא'],[[71,73,75,77,85,86],'שלג'],[[80,81,82],'ממטרים'],[[95,96,99],'סופת רעמים']];
 const $=id=>document.getElementById(id);
-const cache={}; let wOff=0, mOff=0, view='today', goalsData=null, familyData=null, whoopData=null, homeDraft=null;
+const cache={}; let wOff=0, view='today', goalsData=null, familyData=null, whoopData=null, homeDraft=null, monthCal=null;
 
 const sc=d=>ALL.filter(k=>d.checks[k]).length;
 const fmt=iso=>{const [,m,d]=iso.split('-');return `${+d}.${+m}`};
@@ -491,8 +482,14 @@ function renderToday(){
 function renderSched(){
   const d=todayData; if(!d){ $('schedBody').innerHTML='<div class="emptyline">טוען…</div>'; return }
   const ev=d.events||[];
-  $('schedBody').innerHTML=ev.length?`<div class="tl">${ev.map(e=>`<div class="ev"><span class="mark"></span><div class="t" dir="ltr">${esc(e.time||'')}</div><div class="d">${esc(e.title)}</div></div>`).join('')}</div>`
-    :`<div class="emptyline">${d.eventsShared===false?'מסד «לו״ז» עדיין לא שותף עם החיבור.':'אין אירועים להיום.'}</div>`;
+  if(ev.length){
+    $('schedBody').innerHTML=`<div class="tl">${ev.map(e=>`<div class="ev"><span class="mark"></span><div class="t" dir="ltr">${esc(e.time||'')}</div><div class="d">${esc(e.title)}</div></div>`).join('')}</div>`;
+  } else if(d.nextEvent){
+    const n=d.nextEvent;
+    $('schedBody').innerHTML=`<div class="emptyline" style="padding-bottom:6px">אין אירועים להיום.</div><div class="tl"><div class="ev"><span class="mark"></span><div class="t">${esc(fmt(n.date))}${n.time?' · '+esc(n.time):''}</div><div class="d">הבא: ${esc(n.title)}</div></div></div>`;
+  } else {
+    $('schedBody').innerHTML=`<div class="emptyline">${d.eventsShared===false?'מסד «לו״ז» עדיין לא שותף עם החיבור.':'אין אירועים להיום.'}</div>`;
+  }
 }
 let addingTask=false;
 function renderTasks(){
@@ -540,49 +537,73 @@ function familyGoalMatch(title){
   for(const [a,b] of rules){ if(a.test(t)){ const hit=gs.find(x=>b.test(x.title)); if(hit) return hit; } }
   return null;
 }
-function goalProg(g){
-  const s=cache[0]&&cache[0].summary; if(!s) return null;
-  const t=g.title;
-  if(/אימוני כוח/.test(t)) return s.strength/3;
-  if(/סאונה/.test(t)) return s.sauna/2;
-  if(/חלבון/.test(t)) return s.protein/7;
-  if(/ליטר מים/.test(t)) return s.water/5;
-  if(/צעדים/.test(t)) return s.steps/7;
+function parseTargetNum(g){
+  if(g.targetNum!=null) return g.targetNum;
+  const m=String(g.target||g.title||'').match(/(\d+(?:\.\d+)?)/);
+  return m?Number(m[1]):null;
+}
+function goalUnit(g){
+  const t=String(g.target||'')+' '+String(g.title||'');
+  if(/ק["״']?ג/.test(t)) return 'ק״ג';
+  if(/צעדים/.test(t)) return 'צעדים';
+  if(/גרם/.test(t)) return 'גרם';
+  if(/₪/.test(t)) return '₪';
+  if(/ליטר/.test(t)) return 'ליטר';
+  return '';
+}
+function goalCurrent(g){
+  if(g.current!=null) return g.current;
   if(g.area==='משפחה'){
-    const fg=familyGoalMatch(t);
-    if(fg&&fg.auto!==false&&fg.annualTarget) return fg.yearCurrent/fg.annualTarget;
+    const fg=familyGoalMatch(g.title);
+    if(fg && (fg.current!=null || fg.yearCurrent!=null)) return fg.current!=null?fg.current:fg.yearCurrent;
   }
-  if(g.targetNum&&g.current!=null) return g.current/g.targetNum;
   return null;
 }
-function goalCards(){
+function goalMetric(g){
+  const cur=goalCurrent(g);
+  const tgt=parseTargetNum(g);
+  const unit=goalUnit(g);
+  const n=x=>Number(x).toLocaleString('he-IL');
+  if(cur!=null && tgt!=null) return `${n(cur)} מתוך ${n(tgt)}${unit?' '+unit:''}`;
+  if(cur!=null) return n(cur)+(unit?' '+unit:'');
+  if(tgt!=null) return `יעד ${n(tgt)}${unit?' '+unit:''}`;
+  if(g.target) return g.target;
+  return '—';
+}
+function goalDateLabel(g){
+  const dates=[];
+  const re=/(\d{1,2})\.(\d{1,2})\.(\d{4})/g; let m;
+  while((m=re.exec(String(g.target||'')))) dates.push(`${+m[1]}.${+m[2]}.${m[3]}`);
+  if(!dates.length && g.targetDate && g.targetDate!=='2027-08-26'){
+    const [y,mo,d]=g.targetDate.split('-'); dates.push(`${+d}.${+mo}.${y}`);
+  }
+  return dates.length?dates.join(' · '):'';
+}
+function goalProg(g){
+  const cur=goalCurrent(g), tgt=parseTargetNum(g);
+  if(cur!=null && tgt) return Math.min(1, cur/tgt);
+  return null;
+}
+function goalRow(x, compact){
+  const p=goalProg(x), pc=p==null?0:Math.round(p*100);
+  const metric=goalMetric(x);
+  const due=goalDateLabel(x);
+  return `<div class="grow"><div class="t"><span>${ltr(x.title)}</span><b class="${metric==='—'?'na':''}">${esc(metric)}</b></div>${compact?'':`<div class="bar"><i style="width:${pc}%"></i></div>`}${due?`<div class="who">יעד: ${esc(due)}</div>`:''}</div>`;
+}
+function goalCards(compact){
   const g=(goalsData&&goalsData.goals)||[];
   return AREAS.map(([a,cls,ic,who])=>{
-    const rows=g.filter(x=>x.area===a&&x.status!=='הושלם').map(x=>{
-      const p=goalProg(x), pc=p==null?null:Math.round(Math.min(1,p)*100);
-      return `<div class="grow"><div class="t"><span>${ltr(x.title)}</span>${pc==null?'<b class="na">—</b>':`<b>${pc}%</b>`}</div><div class="bar"><i style="width:${pc||0}%"></i></div></div>`}).join('');
-    return `<article class="gcard ${cls}"><h4>${ic}${a}</h4>${who?`<div class="who">${who}</div>`:''}<div class="glist">${rows||'<div class="emptyline">אין מטרות להצגה</div>'}</div></article>`;
+    let rows=g.filter(x=>x.area===a&&x.status!=='הושלם');
+    if(compact){
+      const scored=rows.find(x=>goalCurrent(x)!=null && parseTargetNum(x)!=null) || rows[0];
+      rows=scored?[scored]:[];
+    }
+    return `<article class="gcard ${cls}"><h4>${ic}${a}</h4>${who?`<div class="who">${who}</div>`:''}<div class="glist">${rows.map(x=>goalRow(x, compact)).join('')||'<div class="emptyline">אין מטרות להצגה</div>'}</div></article>`;
   }).join('');
 }
-function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards() }
-function renderFamilyGoals(){
-  const box=$('goalsFamily'); if(!box) return;
-  const D=familyData;
-  if(!D){ box.innerHTML=''; return; }
-  const goals=D.goals||[];
-  const upcoming=(D.days||[]).filter(d=>d.date>=D.today && d.events && d.events.length).slice(0,8);
-  const goalHtml=goals.map(g=>{
-    if(g.auto===false) return `<div class="grow"><div class="t"><span>${esc(g.title)}</span><b class="na">—</b></div></div>`;
-    const pc=Math.round(Math.min(1,(g.yearCurrent||0)/(g.annualTarget||1))*100);
-    const meta=g.monthTarget?`החודש ${g.monthCurrent}/${g.monthTarget}`:(g.freq||'');
-    return `<div class="grow"><div class="t"><span>${esc(g.title)}</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div><div class="who">${g.yearCurrent} מתוך ${g.annualTarget} השנה${meta?' · '+esc(meta):''}</div></div>`;
-  }).join('') || '<div class="emptyline">אין מטרות משפחה להצגה</div>';
-  const evHtml=upcoming.length?upcoming.map(d=>`<div class="ag-day"><div><div class="dn">${fmt(d.date)}</div></div><div>${d.events.map(e=>`<div class="ag-ev fam">${e.time?`<span class="tm">${esc(e.time)}</span>`:''}<span class="tt">${esc(e.title)}</span></div>`).join('')}</div></div>`).join('')
-    :`<div class="emptyline">${D.eventsShared===false?'מסד «לו״ז» עדיין לא שותף עם החיבור.':'אין אירועי משפחה קרובים.'}</div>`;
-  box.innerHTML=`<h3>🧡 משפחה</h3><div class="goals page-goals"><article class="gcard g-fam"><h4>מטרות המשפחה</h4><div class="glist">${goalHtml}</div><a class="home-link" href="?v=family" data-go="family">ליומן המשפחה</a></article><article class="gcard g-fam"><h4>אירועים קרובים</h4><div class="fam-up">${evHtml}</div></article></div>`;
-}
-function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards(); renderFamilyGoals(); }
-async function loadFamily(){ try{ familyData=await api('/api/family'); renderGoalStrip(); if(view==='goals') renderGoalsFull(); }catch(e){ familyData={goals:[],days:[],eventsShared:false,today:(cache[0]&&cache[0].today)||''}; if(view==='goals') renderFamilyGoals(); } }
+function renderGoalStrip(){ $('goalStrip').innerHTML=goalCards(true) }
+function renderGoalsFull(){ $('goalsFull').innerHTML=goalCards(false); }
+async function loadFamily(){ try{ familyData=await api('/api/family'); renderGoalStrip(); if(view==='goals') renderGoalsFull(); }catch(e){ familyData={goals:[],days:[],eventsShared:false,today:(cache[0]&&cache[0].today)||''}; } }
 async function loadGoals(){ try{ if(!goalsData) goalsData=await api('/api/goals'); renderGoalStrip(); renderGoalsFull(); if(view==='goals') showErr(''); }catch(e){ if(view==='goals') showErr('לא הצלחנו לטעון את המטרות: '+e.message); } }
 
 /* ---------- week ---------- */
@@ -627,21 +648,11 @@ function rerender(){ if(view==='today') renderToday(); else if(view==='week') re
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggle(wOff,+b.dataset.i,b.dataset.k)});
 $('wPrev').onclick=()=>{wOff--;renderWeek()}; $('wNext').onclick=()=>{wOff++;renderWeek()}; $('wNow').onclick=()=>{wOff=0;renderWeek()};
 
-/* ---------- month ---------- */
-async function renderMonth(){
-  const t=new Date(); const base=new Date(Date.UTC(t.getFullYear(),t.getMonth()+mOff,1));
-  const ym=base.getUTCFullYear()+'-'+String(base.getUTCMonth()+1).padStart(2,'0');
-  try{ const m=await api('/api/month?ym='+ym); showErr('');
-    $('mRange').textContent=MONTHS[base.getUTCMonth()]+' '+base.getUTCFullYear();
-    const by=Object.fromEntries(m.days.map(d=>[d.date,d])); const n=+m.end.slice(8);
-    let h=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'].map(x=>`<div class="mh">${x}</div>`).join('');
-    h+='<div class="cell empty0"></div>'.repeat(m.lead);
-    for(let i=1;i<=n;i++){const iso=ym+'-'+String(i).padStart(2,'0');const d=by[iso];const c=d?sc(d):0;
-      h+=`<div class="cell ${iso===m.today?'today':''}"><div class="d">${i}</div>${d?`<div><div class="s">${c}/${N}</div><div class="m"><i style="width:${c/N*100}%"></i></div></div>`:''}</div>`}
-    $('mgrid').innerHTML=h;
-  }catch(e){ showErr('לא הצלחנו לטעון את החודש: '+e.message) }
+/* ---------- month: family wall calendar ---------- */
+function renderMonth(){
+  if(!monthCal) monthCal=WallCal.mount($('v-month'),{refreshMs:300000,endpoint:'/api/month'});
+  else monthCal.load();
 }
-$('mPrev').onclick=()=>{mOff--;renderMonth()}; $('mNext').onclick=()=>{mOff++;renderMonth()};
 
 /* ---------- weather ---------- */
 function paintWeather(w){
@@ -712,26 +723,14 @@ function heWorkout(s){
     .replace(/\((\d+)\s*m\)/gi,'($1 דק׳)');
 }
 function renderWhoopHome(){
-  const sum=$('whoopSum'), home=$('whoopHome');
-  if(!whoopData){
-    if(sum) sum.innerHTML='';
-    if(home) home.innerHTML='<div class="emptyline">טוען…</div>';
-    return;
-  }
+  const home=$('whoopHome');
+  if(!home) return;
+  if(!whoopData){ home.innerHTML='<div class="emptyline">טוען…</div>'; return; }
   const L=whoopData.latest;
   const miss=whoopData.shared===false || whoopData.reason==='error' || !L;
   const note=whoopData.shared===false?'מסד «מדדי Whoop» עדיין לא שותף עם החיבור Dashboard.':(whoopData.error||(!L?'אין עדיין מדדי Whoop להצגה.':''));
-  if(sum){
-    sum.innerHTML=miss
-      ? `<article class="metric"><div><div class="k">התאוששות</div><div class="v">—</div></div></article><article class="metric"><div><div class="k">שינה נטו</div><div class="v">—</div></div></article><article class="metric"><div><div class="k">מאמץ יומי</div><div class="v">—</div></div></article>`
-      : `<article class="metric"><div><div class="k">התאוששות</div><div class="v ${recClass(L.recovery)}" dir="ltr">${fmtNum(L.recovery)}<small>%</small></div></div></article>`+
-        `<article class="metric"><div><div class="k">שינה נטו</div><div class="v" dir="ltr">${fmtNum(L.sleep)} <small>שעות</small></div></div></article>`+
-        `<article class="metric"><div><div class="k">מאמץ יומי</div><div class="v" dir="ltr">${fmtNum(L.strain)}</div></div></article>`;
-  }
-  if(home){
-    home.innerHTML=miss?`<div class="note">${note}</div><a class="home-link" href="?v=whoop" data-go="whoop">למדדי Whoop</a>`
-      : `<div class="meas-mini"><div class="m"><div class="k">התאוששות</div><div class="v ${recClass(L.recovery)}">${fmtNum(L.recovery)}%</div><div class="d">${fmt(L.date)}</div></div><div class="m"><div class="k">שינה</div><div class="v">${fmtNum(L.sleep)}</div><div class="d">שעות נטו</div></div><div class="m"><div class="k">מאמץ</div><div class="v">${fmtNum(L.strain)}</div><div class="d">מאמץ</div></div></div><a class="home-link" href="?v=whoop" data-go="whoop">לכל מדדי Whoop</a>`;
-  }
+  home.innerHTML=miss?`<div class="note">${note}</div><a class="home-link" href="?v=whoop" data-go="whoop">למדדי Whoop</a>`
+    : `<div class="meas-mini"><div class="m"><div class="k">התאוששות</div><div class="v ${recClass(L.recovery)}">${fmtNum(L.recovery)}%</div><div class="d">${fmt(L.date)}</div></div><div class="m"><div class="k">שינה</div><div class="v">${fmtNum(L.sleep)}</div><div class="d">שעות נטו</div></div><div class="m"><div class="k">מאמץ</div><div class="v">${fmtNum(L.strain)}</div><div class="d">מאמץ</div></div></div><a class="home-link" href="?v=whoop" data-go="whoop">לכל מדדי Whoop</a>`;
 }
 function renderWhoopFull(){
   const note=$('whoopNote'), stats=$('whoopStats'), table=$('whoopTable'), cards=$('whoopCards');
