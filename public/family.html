@@ -17,13 +17,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/family-base.css">
 <link rel="stylesheet" href="/family.css">
+<link rel="stylesheet" href="/wall-cal.css">
 </head>
 <body class="noy">
 <div class="page">
   <a class="fam-back" href="/">חזרה ללוח</a>
   <div id="fam"></div>
 </div>
+<script src="/wall-cal.js"></script>
 <script src="/family-render.js"></script>
-<script>FamilyView.mount(document.getElementById('fam'),{variant:'noy',refreshMs:300000});</script>
+<script>
+const display=new URLSearchParams(location.search).get('display')==='1';
+if(display) document.body.classList.add('display');
+FamilyView.mount(document.getElementById('fam'),{variant:'noy',refreshMs:display?180000:300000});
+</script>
 </body>
 </html>

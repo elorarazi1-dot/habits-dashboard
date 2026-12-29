@@ -1,218 +1,343 @@
 [
  {
-  "title": "2 דייטים בבית ו־2 בחוץ בחודש",
+  "title": "2 דייטים בבית בכל חודש",
   "area": "משפחה",
-  "sub": "",
+  "sub": "זוגיות",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "2 בחודש",
+  "targetNum": 2,
+  "current": null,
+  "order": 10,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "חופשה זוגית של 2 לילות ומעלה בשנה",
+  "title": "2 דייטים בחוץ בכל חודש",
   "area": "משפחה",
-  "sub": "",
+  "sub": "זוגיות",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "2 בחודש",
+  "targetNum": 2,
+  "current": null,
+  "order": 20,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "חופשה זוגית אחת בשנה של לפחות 2 לילות",
+  "area": "משפחה",
+  "sub": "זוגיות",
+  "status": "פעיל",
+  "target": "1 בשנה, לפחות 2 לילות",
+  "targetNum": 1,
+  "current": null,
+  "order": 30,
+  "targetDate": "2027-08-26"
  },
  {
   "title": "2 חופשות משפחתיות גדולות בשנה",
   "area": "משפחה",
-  "sub": "",
+  "sub": "חוויות",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "קמפינג בטבע + בקתה או וילה עם בריכה",
+  "targetNum": 2,
+  "current": null,
+  "order": 40,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "סופ״ש משפחתי בכל עונה",
+  "title": "סוף שבוע משפחתי מחוץ לבית פעם בחודש",
   "area": "משפחה",
-  "sub": "",
+  "sub": "חוויות",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "12 בשנה",
+  "targetNum": 12,
+  "current": 4,
+  "order": 50,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "2.5 ליטר מים, 5 ימים בשבוע",
-  "area": "בריאות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "title": "תכנון ונעילת תאריכים פעם ברבעון",
+  "area": "משפחה",
+  "sub": "חוויות",
+  "status": "הושלם",
+  "target": "פעם ברבעון",
+  "targetNum": 4,
+  "current": null,
+  "order": 60,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "120 גרם חלבון ביום",
+  "title": "3 אימוני כוח בשבוע עם מדרגות",
   "area": "בריאות",
-  "sub": "",
+  "sub": "כושר",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "3 בשבוע",
+  "targetNum": 3,
+  "current": 2,
+  "order": 100,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "קינוחים עד 2 בשבוע",
+  "title": "לפחות 7 שעות שינה ב-5 מתוך 7 לילות",
   "area": "בריאות",
-  "sub": "",
+  "sub": "כושר",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "5 לילות בשבוע",
+  "targetNum": 5,
+  "current": 3,
+  "order": 110,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "מזון מעובד עד 2 בשבוע",
+  "title": "במיטה עד 22:00 לפחות 5 לילות בשבוע",
   "area": "בריאות",
-  "sub": "",
+  "sub": "כושר",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "ממוצע שבועי של 10,000 צעדים",
-  "area": "בריאות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "3 אימוני כוח בשבוע כולל מדרגות",
-  "area": "בריאות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "5 לילות בשבוע",
+  "targetNum": 5,
+  "current": 0,
+  "order": 120,
+  "targetDate": "2027-08-26"
  },
  {
   "title": "סאונה פעמיים בשבוע",
   "area": "בריאות",
-  "sub": "",
+  "sub": "כושר",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "2 בשבוע",
+  "targetNum": 2,
+  "current": 2,
+  "order": 130,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "7 שעות שינה ב־5 מתוך 7 לילות",
+  "title": "לפחות 120 גרם חלבון יומי",
   "area": "בריאות",
-  "sub": "",
+  "sub": "תזונה",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "120 גרם ביום",
+  "targetNum": 120,
+  "current": null,
+  "order": 140,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "במיטה עד 22:00 ב־5 לילות",
+  "title": "2.5 ליטר מים ביום לפחות 5 ימים בשבוע",
   "area": "בריאות",
-  "sub": "",
+  "sub": "תזונה",
   "status": "פעיל",
-  "target": "",
+  "target": "5 ימים בשבוע",
+  "targetNum": 5,
+  "current": null,
+  "order": 150,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "קינוחים עד 2 בשבוע",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "עד 2 בשבוע",
   "targetNum": null,
-  "current": null
+  "current": null,
+  "order": 160,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "מזון מעובד עד פעמיים בשבוע",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "עד 2 בשבוע",
+  "targetNum": null,
+  "current": null,
+  "order": 170,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "10,000 צעדים ביום בממוצע שבועי",
+  "area": "בריאות",
+  "sub": "תזונה",
+  "status": "פעיל",
+  "target": "10,000 צעדים ביום",
+  "targetNum": 10000,
+  "current": 11887,
+  "order": 180,
+  "targetDate": "2027-08-26"
  },
  {
   "title": "שקילה ומדידת מותניים כל שבועיים",
   "area": "בריאות",
-  "sub": "",
+  "sub": "גוף",
   "status": "פעיל",
-  "target": "",
+  "target": "אחת לשבועיים",
   "targetNum": null,
-  "current": null
+  "current": null,
+  "order": 190,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "תמונה חודשית",
+  "title": "תמונת התקדמות חודשית",
   "area": "בריאות",
-  "sub": "",
+  "sub": "גוף",
   "status": "פעיל",
-  "target": "",
+  "target": "אחת לחודש",
   "targetNum": null,
-  "current": null
+  "current": null,
+  "order": 200,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "75 ק״ג עד 26.8.2027",
+  "title": "התייצבות על 75 ק\"ג",
   "area": "בריאות",
-  "sub": "",
+  "sub": "גוף",
   "status": "פעיל",
-  "target": "",
+  "target": "75 ק\"ג",
   "targetNum": null,
-  "current": null
+  "current": 83,
+  "order": 210,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "FL!P: סגירת המשחק וייצור מהיר של אב-טיפוס פיזי",
+  "area": "הכנסה",
+  "sub": "כללי",
+  "status": "פעיל",
+  "target": "סגירת המשחק עד 3.1.2027 וייצור מהיר של אב-טיפוס פיזי מוכן עד 31.1.2027",
+  "targetNum": 1,
+  "current": 0,
+  "order": 305,
+  "targetDate": "2027-01-31"
+ },
+ {
+  "title": "2 לקוחות חדשים כל חודש",
+  "area": "הכנסה",
+  "sub": "ארזי מיטב",
+  "status": "פעיל",
+  "target": "2 בחודש",
+  "targetNum": 2,
+  "current": null,
+  "order": 310,
+  "targetDate": "2027-08-26"
  },
  {
   "title": "30,000 ₪ נטו בחודש",
   "area": "הכנסה",
-  "sub": "",
+  "sub": "ארזי מיטב",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "30,000 ₪ נטו בחודש",
+  "targetNum": 30000,
+  "current": null,
+  "order": 320,
+  "targetDate": "2027-08-26"
  },
  {
-  "title": "2 לקוחות חדשים בחודש",
+  "title": "לפחות 15 ביקורות גוגל חדשות",
   "area": "הכנסה",
-  "sub": "",
+  "sub": "ארזי מיטב",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "15 ביקורות עד 2.6.2027",
+  "targetNum": 15,
+  "current": null,
+  "order": 340,
+  "targetDate": "2027-06-02"
  },
  {
-  "title": "כלי AI חדש בעבודה כל חודש",
+  "title": "12 ספרים בשנה",
+  "area": "התפתחות",
+  "sub": "למידה",
+  "status": "פעיל",
+  "target": "ספר בחודש, 12 בשנה",
+  "targetNum": 12,
+  "current": null,
+  "order": 400,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "סיכום לכל ספר שסיימתי",
+  "area": "התפתחות",
+  "sub": "למידה",
+  "status": "פעיל",
+  "target": "סיכום לכל ספר, 12 בשנה",
+  "targetNum": 12,
+  "current": null,
+  "order": 410,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "פרק פודקאסט אחד בשבוע עם צעד יישום אחד",
+  "area": "התפתחות",
+  "sub": "למידה",
+  "status": "פעיל",
+  "target": "פרק אחד בשבוע + צעד יישום",
+  "targetNum": 1,
+  "current": null,
+  "order": 420,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "15 ניסויי AI בעסק (1 לשבועיים) שמתוכם 5 הופכים לנוהל קבוע",
+  "area": "התפתחות",
+  "sub": "AI",
+  "status": "פעיל",
+  "target": "15 ניסויי AI ממוקדים עד 26.8.2027, לפחות 5 נכנסים לנוהל עבודה קבוע",
+  "targetNum": 15,
+  "current": null,
+  "order": 430,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "3 אוטומציות AI פעילות שמייצרות 10 פניות משלמות או עסקאות",
+  "area": "התפתחות",
+  "sub": "AI",
+  "status": "פעיל",
+  "target": "3 אוטומציות בארזי מיטב או FL!P שמייצרות יחד 10+ פניות משלמות או עסקאות עד 26.8.2027",
+  "targetNum": 10,
+  "current": null,
+  "order": 440,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "חיסכון זמן קבוע בארזי מיטב: 3 שעות בשבוע באוטומציות AI",
+  "area": "התפתחות",
+  "sub": "AI",
+  "status": "פעיל",
+  "target": "לפחות 3 שעות בשבוע דרך אוטומציות לתסקירים ולתזכורות מועדי בדיקה",
+  "targetNum": 3,
+  "current": null,
+  "order": 450,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "סקירה שבועית קצרה",
+  "area": "התפתחות",
+  "sub": "כללי",
+  "status": "פעיל",
+  "target": "10 דקות בשבוע: מה הושג בכל תחום, וצעד אחד לשיפור",
+  "targetNum": 1,
+  "current": null,
+  "order": 460,
+  "targetDate": "2027-08-26"
+ },
+ {
+  "title": "FL!P: השקת עמוד טיקטוק פעיל וחזק (12 סרטונים/חודש, 1,000 עוקבים)",
   "area": "הכנסה",
-  "sub": "",
+  "sub": "כללי",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "עמוד באוויר עד 31.1.2027, קצב של 12 סרטונים בחודש (3 בשבוע) ויעד ראשוני של 1,000 עוקבים",
+  "targetNum": 1000,
+  "current": 0,
+  "order": null,
+  "targetDate": "2027-01-31"
  },
  {
-  "title": "15 ביקורות בגוגל עד יוני 2027",
+  "title": "FL!P: מכירת 100 יחידות ראשונות",
   "area": "הכנסה",
-  "sub": "",
+  "sub": "כללי",
   "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "12 ספרים בשנה עם סיכום",
-  "area": "התפתחות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "פודקאסט שבועי עם צעד לביצוע",
-  "area": "התפתחות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "3 אוטומציות AI עד 26.8.2027",
-  "area": "התפתחות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
- },
- {
-  "title": "כלי AI חדש כל חודש",
-  "area": "התפתחות",
-  "sub": "",
-  "status": "פעיל",
-  "target": "",
-  "targetNum": null,
-  "current": null
+  "target": "מכירת 100 יחידות ראשונות של FL!P עד 26.8.2027",
+  "targetNum": 100,
+  "current": 0,
+  "order": null,
+  "targetDate": "2027-08-26"
  }
 ]
